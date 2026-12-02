@@ -1,0 +1,18 @@
+# build
+target/
+
+# dados pessoais (versões antigas salvavam na pasta do projeto; hoje ficam em ~/.taskgen)
+lembretes.json
+materias.json
+kaizen.json
+tarefas.json
+sessoes.json
+progresso.json
+*.corrompido-*
+
+# IDEs e ferramentas
+.idea/
+*.iml
+.vscode/
+.claude/
+dist/

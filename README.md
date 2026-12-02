@@ -1,0 +1,141 @@
+# taskGen
+
+Agenda de estudos para desktop feita em **Java 21 + JavaFX**. Você cria tarefas em poucos cliques, arrasta para um calendário semanal e foca nelas com Pomodoro, Kaizen ou Flowtime. O app sugere no que focar e conclui a tarefa quando a sessão termina.
+
+![Agenda do taskGen](docs/agenda.png)
+
+| Escolher no que focar | Timer | Técnicas |
+|---|---|---|
+| ![Modal de escolha de tarefa](docs/escolher-tarefa.png) | ![Timer em anel](docs/timer.png) | ![Cards das técnicas](docs/tecnicas.png) |
+
+## Baixar (Windows, sem instalar Java)
+
+1. Vá em [**Releases**](../../releases/latest) e baixe `taskGen-windows.zip`.
+2. Extraia o zip e abra **`taskGen\taskGen.exe`**.
+
+O Java já vem dentro do pacote. Se o Windows mostrar "O Windows protegeu o computador", clique em **Mais informações → Executar assim mesmo** (o app não é assinado digitalmente).
+
+## Como usar
+
+**1. Crie suas tarefas**
+- Clique em **+ Nova tarefa** (ou **Ctrl+N**) e escolha com cliques: tipo (Prova, Estudo, Trabalho, Outro), matéria, prioridade e duração. O título é opcional.
+- O app sugere o primeiro horário livre ("📅 Sugestão: Qua 2 · 14:00–14:50") e coloca o estudo **antes da prova** da mesma matéria. Clique em **✨ Agendar**.
+- Também dá para clicar num horário vazio do calendário para criar a tarefa exatamente ali.
+
+![Nova tarefa rápida](docs/nova-tarefa.png)
+
+**2. Organize o calendário**
+- **Arraste** um bloco para outro dia ou horário (encaixa a cada 15 min).
+- **Puxe a borda de baixo** do bloco para mudar a duração.
+- **Clique** no bloco para editar ou excluir; **botão direito** marca como concluída.
+- A lista **Tarefas** (à esquerda) mostra o que não tem horário e o que é para hoje. Arraste de lá para o calendário.
+
+**3. Foque**
+- Na aba **Técnicas**, clique em **Usar** na técnica que quiser. O app mostra as **3 tarefas mais indicadas** para ela, com o motivo ("🔴 Prioridade alta", "📝 Prova de Cálculo em 2 dias", "⏳ Adiada há 4 dias"…).
+- Escolha uma (ou **Sem tarefa, só focar**) e clique em **▶ Começar**: o timer já abre rodando.
+- Atalho: nos eventos de **Estudo** do calendário, o botão **▶** começa o foco direto.
+
+**4. Conclua**
+- No fim do bloco toca um som e o app pergunta: **✅ Sim, concluir**, **🔁 Mais um ciclo** ou **Depois** (sem resposta em 30 s, fica "Depois").
+- Ao concluir, a tarefa é riscada no calendário e aparece um aviso com **Desfazer** (ou **Ctrl+Z**) e a próxima sugestão.
+- "Foco hoje", o streak do Kaizen e as barrinhas de cada dia se atualizam na hora.
+
+**Dica:** clique na saudação ("Boa noite 👋") para dizer como quer ser chamado.
+
+### Atalhos
+
+| Tecla | Ação |
+|---|---|
+| Ctrl+N | Nova tarefa rápida |
+| Ctrl+Z | Desfazer a última conclusão |
+| Tab / setas / 1–4 | Navegar e escolher no modal de nova tarefa |
+| ↑ ↓ / Enter / Esc | Escolher tarefa, começar, cancelar |
+
+## Funcionalidades
+
+- **Nova tarefa rápida** com chips, título automático ("📚 Estudo · Cálculo"), técnica automática para estudo (até 50 min → Pomodoro; mais longo → Flowtime) e horário sugerido pelo agendador:
+  - prioridade Alta → o quanto antes;
+  - Média → hoje, se couber;
+  - Baixa → o dia mais vazio da semana.
+- **Calendário semanal** com arrastar e soltar fluido, prévia do encaixe, redimensionamento, rolagem automática, linha da hora atual e cores por tipo (Prova, Estudo, Lembrete).
+- **Painel lateral:** streak do Kaizen, minutos de foco hoje com barra de meta, próxima prova ("faltam 3 dias") e lista de tarefas.
+- **Sugestão de tarefa por técnica**, com pontuação:
+  - prioridade, data e provas próximas da mesma matéria;
+  - tarefas em andamento;
+  - regras próprias de cada técnica.
+- **Três técnicas de foco:**
+  - 🍅 **Pomodoro:** 25 min de foco e 5 de pausa; a cada 4 ciclos, pausa longa de 15 min.
+  - 🌱 **Kaizen:** meta de 5 min que sobe 1 min a cada dia seguido cumprido.
+  - 🌊 **Flowtime:** foque o quanto quiser; a pausa é proporcional (até 25 min → 5; 25–50 → 8; mais de 50 → 15).
+- **Histórico de sessões:**
+  - toda sessão é salva com técnica, minutos e resultado;
+  - Resetar no meio registra a sessão como interrompida;
+  - os cards de técnica mostram "Hoje: N sessões · X min".
+
+## Rodar a partir do código
+
+Pré-requisitos: **JDK 21+** e **Maven 3.8+**.
+
+```bash
+git clone <url-deste-repositorio>
+cd TaskGen
+mvn javafx:run
+```
+
+- Testes: `mvn test` (76 testes JUnit).
+- **Modo de teste do timer** (25 min passam em 10 s):
+  - Git Bash, Linux ou macOS: `TASKGEN_DEV=1 mvn javafx:run`
+  - PowerShell: `$env:TASKGEN_DEV=1; mvn javafx:run`
+- Gerar o pacote para Windows (precisa do `jpackage`, que vem no JDK):
+  - `.\empacotar.ps1` gera `dist\taskGen-windows.zip`;
+  - `.\empacotar.ps1 -Tipo exe` gera um instalador `.exe` (precisa do [WiX Toolset 3](https://wixtoolset.org/)).
+
+## Stack
+
+- **Java 21** e **JavaFX 21**: interface, animações e arrastar e soltar feitos à mão.
+- [**AtlantaFX**](https://github.com/mkpaz/atlantafx) (PrimerDark), com tema próprio em CSS.
+- **Gson**: persistência em JSON, com `TypeAdapter` para `LocalDate`, `LocalTime` e `LocalDateTime`.
+- [**Ikonli**](https://kordamp.org/ikonli/) (Feather): ícones.
+- **JUnit 5**: testes do agendador, das sugestões, das sessões e da persistência.
+- **Maven** com `javafx-maven-plugin`, e **jpackage** para o executável.
+
+## Seus dados
+
+Tudo fica no seu computador, em `~/.taskgen/` (no Windows, `%USERPROFILE%\.taskgen\`). Não há servidor nem conta.
+
+| Arquivo | Conteúdo |
+|---|---|
+| `tarefas.json` | tarefas e eventos |
+| `materias.json` | matérias cadastradas |
+| `sessoes.json` | sessões de foco |
+| `progresso.json` | resumo: streak do Kaizen e minutos por dia |
+| `config.json` | seu nome na saudação |
+
+- Salva na hora a cada mudança, com gravação atômica (o JSON nunca fica pela metade).
+- Se um arquivo estiver corrompido, o app abre com a lista vazia e guarda uma cópia como `nome.json.corrompido-<data>`.
+- O acesso passa pela interface `Repositorio<T>`, então trocar JSON por SQLite exige só uma nova implementação.
+
+## Estrutura
+
+```
+src/main/java/com/apptarefas/
+├── App.java, Launcher.java    # janela, abas e atalhos / ponto de entrada do executável
+├── model/                     # Lembrete (tarefa), SessaoFoco, Sugestao, Progresso, enums
+├── persistencia/              # Repositorio<T>, JsonRepositorio, ArquivoJson, Json, Armazenamento
+├── service/                   # regras de negócio, testáveis sem JavaFX
+│   ├── LembreteService        # tarefas, concluir/desfazer
+│   ├── SchedulerService       # próximo horário livre
+│   ├── SugestaoService        # pontuação das tarefas por técnica
+│   ├── SessaoService          # sessões, minutos do dia, streak do Kaizen
+│   ├── TimerService           # relógio das técnicas, avisa o fim de cada bloco
+│   └── MateriaService, PerfilService
+└── view/                      # telas: CalendarioTab, TimerTab, TecnicasTab, modais, FluxoFoco
+```
+
+## Transparência
+
+O visual foi prototipado no **[Lovable](https://lovable.dev)** e depois recriado em JavaFX. O código foi desenvolvido com a ajuda do **[Claude](https://claude.ai)** (Anthropic). Eu defini as funcionalidades, revisei, testei e ajustei o resultado.
+
+## Licença
+
+[MIT](LICENSE)
