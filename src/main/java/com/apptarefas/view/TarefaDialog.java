@@ -3,6 +3,8 @@ package com.apptarefas.view;
 import com.apptarefas.model.Lembrete;
 import com.apptarefas.model.Prioridade;
 import com.apptarefas.model.Tecnica;
+import com.apptarefas.model.TipoTarefa;
+import com.apptarefas.service.Cores;
 import javafx.util.StringConverter;
 import javafx.application.Platform;
 import javafx.beans.binding.Bindings;
@@ -27,6 +29,7 @@ public class TarefaDialog extends Dialog<TarefaDialog.Acao> {
     private final ComboBox<Prioridade> prioridade = new ComboBox<>();
     private final CheckBox feito = new CheckBox("Concluída");
     private final ComboBox<Tecnica> tecnica = new ComboBox<>();
+    private final SeletorCor cor;
 
     public TarefaDialog(Window dono, String cabecalho, Lembrete existente, String quando) {
         if (dono != null) initOwner(dono);
@@ -57,9 +60,16 @@ public class TarefaDialog extends Dialog<TarefaDialog.Acao> {
         HBox linhaTecnica = new HBox(10, new Label("Técnica"), tecnica);
         linhaTecnica.setAlignment(Pos.CENTER_LEFT);
 
-        VBox conteudo = new VBox(14, titulo, lQuando, linhaPrioridade, linhaTecnica);
+        TipoTarefa tipo = existente != null ? existente.getTipo() : TipoTarefa.OUTRO;
+        cor = new SeletorCor(existente != null ? existente.getCor() : null, Cores.corPadrao(tipo));
+        Label rotuloCor = new Label("Cor");
+        rotuloCor.setMinWidth(Label.USE_PREF_SIZE);
+        HBox linhaCor = new HBox(10, rotuloCor, cor);
+        linhaCor.setAlignment(Pos.CENTER_LEFT);
+
+        VBox conteudo = new VBox(14, titulo, lQuando, linhaPrioridade, linhaTecnica, linhaCor);
         if (existente != null) conteudo.getChildren().add(feito);
-        conteudo.setPrefWidth(380);
+        conteudo.setPrefWidth(460);
         getDialogPane().setContent(conteudo);
         getDialogPane().getStylesheets().add(
                 TarefaDialog.class.getResource("/com/apptarefas/styles.css").toExternalForm());
@@ -84,4 +94,6 @@ public class TarefaDialog extends Dialog<TarefaDialog.Acao> {
     public Prioridade getPrioridade() { return prioridade.getValue(); }
     public boolean isFeito() { return feito.isSelected(); }
     public Tecnica getTecnica() { return tecnica.getValue(); }
+    /** Hex escolhido ou null (= padrão do tipo). */
+    public String getCor() { return cor.getValor(); }
 }

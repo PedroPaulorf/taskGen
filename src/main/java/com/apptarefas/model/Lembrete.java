@@ -25,6 +25,8 @@ public class Lembrete {
     private LocalDateTime concluidaEm;
     private int minutosFocados;
     private int sessoes;
+    /** Cor escolhida pela pessoa (#RRGGBB). null = cor padrão do tipo. */
+    private String cor;
 
     public Lembrete() {
     }
@@ -70,6 +72,9 @@ public class Lembrete {
 
     public int getSessoes() { return sessoes; }
     public void setSessoes(int sessoes) { this.sessoes = sessoes; }
+
+    public String getCor() { return cor; }
+    public void setCor(String cor) { this.cor = cor; }
 
     public boolean isAgendado() {
         return data != null && horario != null;

@@ -77,6 +77,7 @@ public class CriadorRapido {
     private final Label tecnicaLabel = new Label();
     private final Label sugestaoLabel = new Label();
     private final Button agendar = new Button("✨ Agendar");
+    private final SeletorCor seletorCor = new SeletorCor(null, TipoTarefa.ESTUDO.getCor());
 
     private final VBox pMateria;
     private Sugestao sugestao;
@@ -149,6 +150,10 @@ public class CriadorRapido {
         campoTitulo.getStyleClass().add("campo-titulo");
         VBox pTitulo = new VBox(8, lTitulo, campoTitulo);
 
+        Label lCor = new Label("6. Cor");
+        lCor.getStyleClass().add("pergunta-titulo");
+        VBox pCor = new VBox(8, lCor, seletorCor);
+
         // ---- resumo ----
         tecnicaLabel.getStyleClass().add("criador-tecnica");
         sugestaoLabel.getStyleClass().add("criador-sugestao");
@@ -170,10 +175,10 @@ public class CriadorRapido {
         HBox botoes = new HBox(10, espaco2, cancelar, agendar);
         botoes.setAlignment(Pos.CENTER_RIGHT);
 
-        caixa.getChildren().addAll(cabecalho, pTipo, pMateria, pPrioridade, pDuracao, pTitulo, resumo, botoes);
+        caixa.getChildren().addAll(cabecalho, pTipo, pMateria, pPrioridade, pDuracao, pTitulo, pCor, resumo, botoes);
         caixa.getStyleClass().add("criador");
-        caixa.setPrefWidth(420);
-        caixa.setMaxWidth(420);
+        caixa.setPrefWidth(440);
+        caixa.setMaxWidth(440);
 
         // valores iniciais
         selecionar(gTipo, TipoTarefa.ESTUDO);
@@ -327,6 +332,7 @@ public class CriadorRapido {
         if (tipo == null || prioridade == null || dur == null) return;
 
         campoTitulo.setPromptText(gerarTitulo(tipo, materia));
+        seletorCor.definirCorPadrao(tipo.getCor());
 
         Tecnica tecnica = SchedulerService.tecnicaPara(tipo, dur);
         tecnicaLabel.setText("⏱ Técnica: " + SchedulerService.descreverTecnica(tecnica, dur));
@@ -381,6 +387,7 @@ public class CriadorRapido {
         l.setMateria(materia);
         l.setDuracao(dur);
         l.setTecnica(SchedulerService.tecnicaPara(tipo, dur));
+        l.setCor(seletorCor.getValor());
         l.agendar(sugestao.inicio().toLocalDate(), sugestao.inicio().toLocalTime());
         resultado = l;
         fechar();

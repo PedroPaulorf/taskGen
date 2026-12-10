@@ -8,6 +8,7 @@ import javafx.scene.control.CheckBox;
 import javafx.scene.control.OverrunStyle;
 import org.kordamp.ikonli.feather.Feather;
 import org.kordamp.ikonli.javafx.FontIcon;
+import com.apptarefas.service.Cores;
 import com.apptarefas.service.LembreteService;
 import com.apptarefas.service.MateriaService;
 import com.apptarefas.service.PerfilService;
@@ -32,6 +33,11 @@ import javafx.geometry.Point2D;
 import javafx.geometry.Pos;
 import javafx.scene.Node;
 import javafx.scene.control.Button;
+import javafx.scene.control.ContextMenu;
+import javafx.scene.control.Menu;
+import javafx.scene.control.MenuItem;
+import javafx.scene.control.SeparatorMenuItem;
+import javafx.scene.paint.Color;
 import javafx.scene.control.Label;
 import javafx.scene.control.ScrollPane;
 import javafx.scene.control.Tab;
@@ -310,7 +316,7 @@ public class CalendarioTab extends Tab {
         HBox.setHgrow(espaco, Priority.ALWAYS);
         Button nova = new Button("Nova tarefa", new FontIcon(Feather.PLUS));
         nova.getStyleClass().addAll("accent", "botao-pequeno");
-        nova.setTooltip(new Tooltip("Criador rápido (Ctrl+N)\nArraste uma tarefa para o calendário.\nBotão direito marca como concluída."));
+        nova.setTooltip(new Tooltip("Criador rápido (Ctrl+N)\nArraste uma tarefa para o calendário.\nBotão direito: concluir, trocar a cor e mais."));
         nova.setOnAction(e -> abrirCriadorRapido());
         HBox cabecalhoTarefas = new HBox(8, titulo, espaco, nova);
         cabecalhoTarefas.setAlignment(Pos.CENTER_LEFT);
@@ -369,7 +375,8 @@ public class CalendarioTab extends Tab {
         check.setSelected(l.isFeito());
         check.setOnAction(e -> service.marcarFeito(l, check.isSelected(), LocalDateTime.now()));
         Region ponto = new Region();
-        ponto.getStyleClass().addAll("ponto", "prio-" + l.getPrioridade().name().toLowerCase());
+        ponto.getStyleClass().add("ponto");
+        ponto.setStyle("-fx-background-color: " + Cores.corDe(l) + ";");
         Label titulo = new Label(l.getTitulo());
         titulo.setTextOverrun(OverrunStyle.ELLIPSIS);
         titulo.setMaxWidth(Double.MAX_VALUE);
@@ -765,15 +772,55 @@ public class CalendarioTab extends Tab {
         });
         no.setOnMouseReleased(e -> {
             if (noCheckBox(e, no)) return;
-            if (e.getButton() == MouseButton.SECONDARY) {
-                service.marcarFeito(l, !l.isFeito(), LocalDateTime.now());
-            } else if (e.getButton() == MouseButton.PRIMARY) {
+            if (e.getButton() == MouseButton.PRIMARY) {
                 if (arrastou[0]) soltarArraste(); else editar(l);
                 arrastou[0] = false;
             }
             e.consume();
         });
         no.setOnMouseClicked(Event::consume);
+        no.setOnContextMenuRequested(e -> {
+            if (arrastando != null) return;
+            menuDaTarefa(l).show(no, e.getScreenX(), e.getScreenY());
+            e.consume();
+        });
+    }
+
+    /** Botão direito: Concluir / Reabrir, Cor, Editar, Excluir. */
+    private ContextMenu menuDaTarefa(Lembrete l) {
+        MenuItem concluir = new MenuItem(l.isFeito() ? "↩ Reabrir" : "✓ Concluir");
+        concluir.setOnAction(e -> service.marcarFeito(l, !l.isFeito(), LocalDateTime.now()));
+
+        Menu cor = new Menu("Cor");
+        String atual = Cores.normalizar(l.getCor());
+        MenuItem padrao = new MenuItem((atual == null ? "● " : "    ") + "Padrão do tipo", bolinha(l.getTipo().getCor()));
+        padrao.setOnAction(e -> service.definirCor(l, null));
+        cor.getItems().addAll(padrao, new SeparatorMenuItem());
+        for (Cores.Opcao o : Cores.PALETA) {
+            MenuItem item = new MenuItem((o.hex().equals(atual) ? "● " : "    ") + o.nome(), bolinha(o.hex()));
+            item.setOnAction(e -> service.definirCor(l, o.hex()));
+            cor.getItems().add(item);
+        }
+
+        MenuItem editar = new MenuItem("Editar…");
+        editar.setOnAction(e -> editar(l));
+        MenuItem excluir = new MenuItem("Excluir");
+        excluir.getStyleClass().add("menu-perigo");
+        excluir.setOnAction(e -> excluir(l));
+
+        ContextMenu menu = new ContextMenu(concluir, cor, new SeparatorMenuItem(), editar, excluir);
+        menu.getStyleClass().add("menu-tarefa");
+        return menu;
+    }
+
+    private static Circle bolinha(String hex) {
+        Circle c = new Circle(6, Color.web(hex));
+        return c;
+    }
+
+    private void excluir(Lembrete l) {
+        service.remover(l);
+        atualizar(true);
     }
 
     /** O clique foi no checkbox da lista? Então deixa o checkbox tratar. */
@@ -1068,11 +1115,13 @@ public class CalendarioTab extends Tab {
         Optional<TarefaDialog.Acao> r = dlg.showAndWait();
         if (r.isEmpty()) return;
         if (r.get() == TarefaDialog.Acao.EXCLUIR) {
-            service.remover(l);
+            excluir(l);
+            return;
         } else {
             l.setTitulo(dlg.getTitulo());
             l.setPrioridade(dlg.getPrioridade());
             l.setTecnica(dlg.getTecnica());
+            l.setCor(Cores.normalizar(dlg.getCor()));
             service.salvar();
             service.marcarFeito(l, dlg.isFeito(), LocalDateTime.now());
         }
@@ -1193,6 +1242,10 @@ public class CalendarioTab extends Tab {
                 case ESTUDO -> "tipo-estudo";
                 default -> "tipo-lembrete";
             });
+            String fundo = Cores.corDe(l);
+            setStyle("-fx-background-color: " + fundo + ";");
+            getStyleClass().remove("texto-escuro");
+            if (Cores.pedeTextoEscuro(fundo)) getStyleClass().add("texto-escuro");
             icone.setText(l.getTecnica() != null ? l.getTecnica().getEmoji() : "");
             faltam.setText(l.getTipo() == TipoTarefa.PROVA && l.isAgendado() && !l.getDia().isBefore(LocalDate.now())
                     ? textoFaltam(l.getDia()) : "");

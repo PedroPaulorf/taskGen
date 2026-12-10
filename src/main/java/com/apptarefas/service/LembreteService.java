@@ -103,6 +103,13 @@ public class LembreteService {
         };
     }
 
+    /** Troca a cor da tarefa (null ou valor inválido = volta à cor padrão do tipo). */
+    public void definirCor(Lembrete l, String hex) {
+        l.setCor(Cores.normalizar(hex));
+        salvar();
+        notificar();
+    }
+
     /** Soma uma sessão de foco à tarefa. */
     public void registrarFoco(Lembrete l, int minutos) {
         l.setMinutosFocados(l.getMinutosFocados() + minutos);

@@ -814,3 +814,32 @@
 }
 
 .saudacao { -fx-cursor: hand; }
+
+/* ---------- Cor personalizada ---------- */
+.evento.texto-escuro .evento-titulo,
+.evento.texto-escuro .evento-faltam,
+.evento.texto-escuro .evento-prep,
+.evento.texto-escuro .evento-link { -fx-text-fill: #1A1C24; }
+.evento.texto-escuro .evento-hora { -fx-text-fill: rgba(26, 28, 36, 0.8); }
+.evento.texto-escuro.feito .evento-hora { -fx-text-fill: rgba(26, 28, 36, 0.7); }
+
+.bolinha-cor {
+    -fx-min-width: 22;
+    -fx-min-height: 22;
+    -fx-max-width: 22;
+    -fx-max-height: 22;
+    -fx-padding: 0;
+    -fx-background-radius: 11;
+    -fx-border-radius: 11;
+    -fx-border-width: 2;
+    -fx-border-color: transparent;
+    -fx-cursor: hand;
+}
+.bolinha-cor:hover { -fx-border-color: rgba(255, 255, 255, 0.35); }
+.bolinha-cor:selected {
+    -fx-border-color: white;
+    -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.5), 6, 0, 0, 1);
+}
+.chip-opcao.cor-padrao { -fx-padding: 3 10; -fx-graphic-text-gap: 6; }
+
+.menu-tarefa .menu-perigo .label { -fx-text-fill: #FF5C7A; }
