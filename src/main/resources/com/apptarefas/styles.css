@@ -843,3 +843,41 @@
 .chip-opcao.cor-padrao { -fx-padding: 3 10; -fx-graphic-text-gap: 6; }
 
 .menu-tarefa .menu-perigo .label { -fx-text-fill: #FF5C7A; }
+
+/* ---------- Preparação (tarefas vinculadas) ---------- */
+.root { -cor-apresentacao: #F5A524; }
+.ponto.tipo-apresentacao { -fx-background-color: -cor-apresentacao; }
+
+.evento-prep {
+    -fx-text-fill: white;
+    -fx-font-size: 11px;
+    -fx-font-weight: bold;
+}
+.evento-link {
+    -fx-padding: 0;
+    -fx-text-fill: rgba(255, 255, 255, 0.9);
+    -fx-font-size: 11px;
+    -fx-border-width: 0;
+    -fx-underline: false;
+}
+.evento-link:hover { -fx-underline: true; }
+
+.criador-prep {
+    -fx-padding: 12;
+    -fx-background-color: rgba(124, 92, 255, 0.08);
+    -fx-background-radius: 10;
+    -fx-border-color: rgba(124, 92, 255, 0.25);
+    -fx-border-radius: 10;
+}
+.pergunta-prep .pergunta-titulo { -fx-font-size: 12px; }
+.criador-previa {
+    -fx-font-size: 13px;
+    -fx-text-fill: #C3C7D4;
+}
+
+.prep-item { -fx-text-fill: -texto; -fx-font-size: 13px; }
+.prep-item.feito { -fx-text-fill: -texto-2; }
+.dialog-prep {
+    -fx-padding: 10 0 0 0;
+    -fx-border-color: rgba(255, 255, 255, 0.08) transparent transparent transparent;
+}

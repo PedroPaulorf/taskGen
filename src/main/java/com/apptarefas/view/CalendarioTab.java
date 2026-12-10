@@ -32,7 +32,11 @@ import javafx.geometry.Bounds;
 import javafx.geometry.Point2D;
 import javafx.geometry.Pos;
 import javafx.scene.Node;
+import javafx.scene.control.Alert;
 import javafx.scene.control.Button;
+import javafx.scene.control.ButtonBar;
+import javafx.scene.control.ButtonType;
+import javafx.scene.control.Hyperlink;
 import javafx.scene.control.ContextMenu;
 import javafx.scene.control.Menu;
 import javafx.scene.control.MenuItem;
@@ -99,6 +103,7 @@ public class CalendarioTab extends Tab {
 
     private final LembreteService service;
     private final SessaoService sessoes;
+    private final Toast toast;
     private final Consumer<Lembrete> aoComecar;
     /** Tarefas que já apareciam como feitas (para animar o risco só quando alguém conclui). */
     private final Set<String> feitosVistos = new HashSet<>();
@@ -166,8 +171,10 @@ public class CalendarioTab extends Tab {
      * @param aoComecar botão "▶ Começar" de um evento de estudo: inicia o foco nele direto
      */
     public CalendarioTab(LembreteService service, MateriaService materias, SessaoService sessoes,
-                         ObservableIntegerValue streakKaizen, PerfilService perfil, Consumer<Lembrete> aoComecar) {
+                         ObservableIntegerValue streakKaizen, PerfilService perfil, Toast toast,
+                         Consumer<Lembrete> aoComecar) {
         super("Agenda");
+        this.toast = toast;
         this.service = service;
         this.sessoes = sessoes;
         this.aoComecar = aoComecar;
@@ -195,6 +202,7 @@ public class CalendarioTab extends Tab {
         Region espacoBarra = new Region();
         HBox.setHgrow(espacoBarra, Priority.ALWAYS);
         HBox legenda = new HBox(18, itemLegenda("Prova", "tipo-prova"),
+                itemLegenda("Apresentação", "tipo-apresentacao"),
                 itemLegenda("Estudo", "tipo-estudo"), itemLegenda("Lembrete", "tipo-lembrete"));
         legenda.setAlignment(Pos.CENTER_RIGHT);
         HBox barra = new HBox(textos, espacoBarra, legenda);
@@ -819,8 +827,52 @@ public class CalendarioTab extends Tab {
     }
 
     private void excluir(Lembrete l) {
-        service.remover(l);
+        int pendentes = service.preparacoesPendentes(l).size();
+        if (pendentes == 0) {
+            service.remover(l);
+        } else {
+            ButtonType junto = new ButtonType("Excluir tudo", ButtonBar.ButtonData.YES);
+            ButtonType so = new ButtonType("Só o evento", ButtonBar.ButtonData.NO);
+            Alert a = new Alert(Alert.AlertType.CONFIRMATION, null, junto, so, ButtonType.CANCEL);
+            a.initOwner(janela());
+            a.setTitle("Excluir");
+            a.setHeaderText("Excluir também " + (pendentes == 1 ? "a sessão de preparação não concluída?"
+                    : "as " + pendentes + " sessões de preparação não concluídas?"));
+            a.getDialogPane().getStylesheets().add(
+                    CalendarioTab.class.getResource("/com/apptarefas/styles.css").toExternalForm());
+            Optional<ButtonType> r = a.showAndWait();
+            if (r.isEmpty() || r.get() == ButtonType.CANCEL) return;
+            service.removerEvento(l, r.get() == junto);
+        }
         atualizar(true);
+    }
+
+    /** O evento principal mudou de horário: oferece levar junto as sessões de preparação. */
+    private void perguntarReagendar(Lembrete evento, LocalDateTime inicioAntigo) {
+        int n = service.preparacoesPendentes(evento).size();
+        if (n == 0) return;
+        Label msg = new Label(n == 1 ? "Reagendar a sessão de preparação também?"
+                : "Reagendar as " + n + " sessões de preparação também?");
+        msg.getStyleClass().add("toast-texto");
+        Button sim = new Button("Sim");
+        sim.getStyleClass().addAll("accent", "botao-pequeno");
+        Button nao = new Button("Não");
+        nao.getStyleClass().addAll("flat", "toast-acao");
+        nao.setOnAction(e -> toast.esconder());
+        sim.setOnAction(e -> {
+            toast.esconder();
+            int fora = service.reagendarPreparacoes(evento, inicioAntigo, LocalDateTime.now());
+            Label ok = new Label(fora == 0 ? "📚 Preparação reagendada"
+                    : "📚 Reagendada — " + fora + (fora == 1 ? " sessão não coube" : " sessões não couberam")
+                    + " (estão na lista)");
+            ok.getStyleClass().add("toast-texto");
+            toast.mostrar(Duration.seconds(4), null, ok);
+        });
+        Region espaco = new Region();
+        HBox.setHgrow(espaco, Priority.ALWAYS);
+        HBox linha = new HBox(10, msg, espaco, nao, sim);
+        linha.setAlignment(Pos.CENTER_LEFT);
+        toast.mostrar(Duration.seconds(10), null, linha);
     }
 
     /** O clique foi no checkbox da lista? Então deixa o checkbox tratar. */
@@ -939,6 +991,7 @@ public class CalendarioTab extends Tab {
                 Point2D destino = overlay.sceneToLocal(
                         grade.localToScene(xDoDia(idx) + 4, min / 60.0 * HORA_PX + 1));
                 double h = Math.max(l.getDuracao() / 60.0 * HORA_PX - 2, 14);
+                LocalDateTime antes = l.isAgendado() ? l.getInicioDataHora() : null;
                 animar(180, () -> {
                     l.agendar(dia, LocalTime.of(min / 60, min % 60));
                     service.salvar();
@@ -946,6 +999,7 @@ public class CalendarioTab extends Tab {
                     esconderFantasmaAgora();
                     soltoAgora = l.getId();
                     atualizar(true);
+                    if (antes != null && !antes.equals(l.getInicioDataHora())) perguntarReagendar(l, antes);
                 },
                         kv(p.layoutXProperty(), destino.getX()), kv(p.layoutYProperty(), destino.getY()),
                         kv(p.prefWidthProperty(), colW() - 8), kv(p.prefHeightProperty(), h),
@@ -1065,11 +1119,21 @@ public class CalendarioTab extends Tab {
     }
 
     private void abrirCriador(LocalDateTime horarioFixo) {
-        Optional<Lembrete> criado = new CriadorRapido(janela(), service, materias, horarioFixo).mostrar();
+        Optional<CriadorRapido.Criacao> criado = new CriadorRapido(janela(), service, materias, horarioFixo).mostrar();
         esconderFantasma();
-        criado.ifPresent(l -> {
-            service.adicionar(l);
+        criado.ifPresent(c -> {
+            Lembrete l = c.tarefa();
+            if (c.pedidas() == 0) service.adicionar(l);
+            else service.adicionarComPreparacoes(l, c.preparacoes());
             focarEvento(l);
+            if (c.pedidas() > 0) {
+                Label msg = new Label(c.preparacoes().isEmpty() ? "⚠ Nenhuma sessão de preparação coube antes do evento"
+                        : "📚 " + c.preparacoes().size() + (c.preparacoes().size() == 1 ? " sessão" : " sessões")
+                        + " de preparação criada" + (c.preparacoes().size() == 1 ? "" : "s")
+                        + (c.naoCouberam() > 0 ? " — " + c.naoCouberam() + " não coube" + (c.naoCouberam() == 1 ? "" : "ram") : ""));
+                msg.getStyleClass().add("toast-texto");
+                toast.mostrar(Duration.seconds(4), null, msg);
+            }
         });
     }
 
@@ -1112,6 +1176,12 @@ public class CalendarioTab extends Tab {
                 ? descreverQuando(l.getDia(), l.getInicio(), l.getDuracao())
                 : "Sem horário — arraste para o calendário";
         TarefaDialog dlg = new TarefaDialog(janela(), "Editar tarefa", l, quando);
+        if (l.getTipo().geraPreparacao()) {
+            dlg.mostrarPreparacoes(() -> service.preparacoesDe(l), () -> {
+                Optional<Lembrete> nova = service.adicionarPreparacao(l, LocalDateTime.now());
+                return nova.isPresent() ? null : "Sem horário livre antes do evento";
+            });
+        }
         Optional<TarefaDialog.Acao> r = dlg.showAndWait();
         if (r.isEmpty()) return;
         if (r.get() == TarefaDialog.Acao.EXCLUIR) {
@@ -1138,6 +1208,9 @@ public class CalendarioTab extends Tab {
         final Label icone = new Label();
         final Label hora = new Label();
         final Label faltam = new Label();
+        final Label prep = new Label();
+        final Hyperlink link = new Hyperlink();
+        final Tooltip dicaVinculo = new Tooltip();
         final Button play = new Button(null, new FontIcon(Feather.PLAY));
         final Region alca = new Region();
         private boolean feitoMostrado;
@@ -1173,7 +1246,13 @@ public class CalendarioTab extends Tab {
             Region respiro = new Region();
             respiro.setMinHeight(0);
             VBox.setVgrow(respiro, Priority.ALWAYS);
-            getChildren().addAll(topo, hora, respiro, faltam);
+            prep.getStyleClass().add("evento-prep");
+            link.getStyleClass().add("evento-link");
+            link.setFocusTraversable(false);
+            link.setTextOverrun(OverrunStyle.ELLIPSIS);
+            link.setMaxWidth(Double.MAX_VALUE);
+            link.setOnAction(e -> service.eventoDe(l).filter(Lembrete::isAgendado).ifPresent(CalendarioTab.this::focarEvento));
+            getChildren().addAll(topo, hora, prep, link, respiro, faltam);
             heightProperty().addListener(o -> ajustarHora());
 
             if (interativo) {
@@ -1247,7 +1326,22 @@ public class CalendarioTab extends Tab {
             getStyleClass().remove("texto-escuro");
             if (Cores.pedeTextoEscuro(fundo)) getStyleClass().add("texto-escuro");
             icone.setText(l.getTecnica() != null ? l.getTecnica().getEmoji() : "");
-            faltam.setText(l.getTipo() == TipoTarefa.PROVA && l.isAgendado() && !l.getDia().isBefore(LocalDate.now())
+            prep.setText("");
+            if (l.getTipo().geraPreparacao()) {
+                LembreteService.ProgressoPreparo pp = service.progressoPreparo(l);
+                if (pp.preparado()) prep.setText("✅ Preparado");
+                else if (pp.total() > 0) prep.setText("📚 " + pp.feitas() + "/" + pp.total()
+                        + (pp.total() == 1 ? " preparação" : " preparações"));
+            }
+            link.setText(service.eventoDe(l).map(e -> "🔗 " + semEmojiInicial(e.getTitulo())).orElse(""));
+            String dica = (prep.getText() + "\n" + link.getText()).strip();
+            if (dica.isEmpty()) {
+                Tooltip.uninstall(this, dicaVinculo);
+            } else {
+                dicaVinculo.setText(l.getTitulo() + "\n" + dica);
+                Tooltip.install(this, dicaVinculo);
+            }
+            faltam.setText((l.getTipo() == TipoTarefa.PROVA || l.getTipo() == TipoTarefa.APRESENTACAO) && l.isAgendado() && !l.getDia().isBefore(LocalDate.now())
                     ? textoFaltam(l.getDia()) : "");
             if (!l.isFeito()) {
                 getStyleClass().remove("feito");
@@ -1276,6 +1370,12 @@ public class CalendarioTab extends Tab {
             boolean mostra = !hora.getText().isEmpty() && getHeight() >= 46;
             hora.setVisible(mostra);
             hora.setManaged(mostra);
+            boolean mostraPrep = !prep.getText().isEmpty() && getHeight() >= 60;
+            prep.setVisible(mostraPrep);
+            prep.setManaged(mostraPrep);
+            boolean mostraLink = interativo && !link.getText().isEmpty() && getHeight() >= 60;
+            link.setVisible(mostraLink);
+            link.setManaged(mostraLink);
             boolean mostraFaltam = !faltam.getText().isEmpty() && getHeight() >= 72;
             faltam.setVisible(mostraFaltam);
             faltam.setManaged(mostraFaltam);

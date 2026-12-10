@@ -6,6 +6,7 @@ import com.apptarefas.model.Tecnica;
 import com.apptarefas.model.TipoTarefa;
 import com.apptarefas.service.LembreteService;
 import com.apptarefas.service.MateriaService;
+import com.apptarefas.service.PreparacaoService;
 import com.apptarefas.service.SchedulerService;
 import com.apptarefas.service.SchedulerService.Pedido;
 import com.apptarefas.service.SchedulerService.Sugestao;
@@ -19,6 +20,7 @@ import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.Scene;
 import javafx.scene.control.Button;
+import javafx.scene.control.CheckBox;
 import javafx.scene.control.Label;
 import javafx.scene.control.TextField;
 import javafx.scene.control.Toggle;
@@ -46,6 +48,7 @@ import java.time.format.TextStyle;
 import java.util.List;
 import java.util.Locale;
 import java.util.Optional;
+import java.util.stream.Collectors;
 
 /**
  * Janela modal pequena para criar uma tarefa só com cliques (chips).
@@ -77,11 +80,29 @@ public class CriadorRapido {
     private final Label tecnicaLabel = new Label();
     private final Label sugestaoLabel = new Label();
     private final Button agendar = new Button("✨ Agendar");
+    private final ToggleGroup gSessoes = new ToggleGroup();
+    private final ToggleGroup gDurPrep = new ToggleGroup();
+    private final ToggleGroup gDiasAntes = new ToggleGroup();
+    private final CheckBox prepLigada = new CheckBox("criar sessões de estudo antes");
+    private final Label previaPrep = new Label();
+    private final VBox secaoPrep = new VBox(10);
+    private final PreparacaoService preparacao = new PreparacaoService();
+    private List<Lembrete> previa = List.of();
     private final SeletorCor seletorCor = new SeletorCor(null, TipoTarefa.ESTUDO.getCor());
 
     private final VBox pMateria;
     private Sugestao sugestao;
-    private Lembrete resultado;
+    private Criacao resultado;
+
+    /**
+     * O que o Criador devolve: a tarefa e, se for prova/apresentação/trabalho com preparação ligada,
+     * as sessões de estudo planejadas.
+     *
+     * @param pedidas quantas sessões a pessoa pediu (a diferença para o tamanho da lista não coube)
+     */
+    public record Criacao(Lembrete tarefa, List<Lembrete> preparacoes, int pedidas) {
+        public int naoCouberam() { return Math.max(0, pedidas - preparacoes.size()); }
+    }
     private boolean fechando;
 
     /**
@@ -154,6 +175,36 @@ public class CriadorRapido {
         lCor.getStyleClass().add("pergunta-titulo");
         VBox pCor = new VBox(8, lCor, seletorCor);
 
+        // ---- preparação (prova, apresentação, trabalho) ----
+        Label tituloPrep = new Label("📚 Preparação");
+        tituloPrep.getStyleClass().add("pergunta-titulo");
+        prepLigada.setSelected(true);
+        prepLigada.setFocusTraversable(false);
+        HBox cabPrep = new HBox(10, tituloPrep, prepLigada);
+        cabPrep.setAlignment(Pos.CENTER_LEFT);
+        FlowPane chipsSessoes = new FlowPane(6, 6);
+        for (int n = 1; n <= 3; n++) chipsSessoes.getChildren().add(chip(n + (n == 1 ? " sessão" : " sessões"), n, gSessoes));
+        FlowPane chipsDurPrep = new FlowPane(6, 6);
+        int[] dursPrep = {25, 50, 90};
+        String[] rotPrep = {"25 min", "50 min", "1h30"};
+        for (int i = 0; i < dursPrep.length; i++) chipsDurPrep.getChildren().add(chip(rotPrep[i], dursPrep[i], gDurPrep));
+        FlowPane chipsDias = new FlowPane(6, 6);
+        for (int d = 1; d <= 3; d++) chipsDias.getChildren().add(chip(d + (d == 1 ? " dia antes" : " dias antes"), d, gDiasAntes));
+        VBox opcoesPrep = new VBox(8,
+                pergunta("Quantas sessões", chipsSessoes, gSessoes, true),
+                pergunta("Duração de cada", chipsDurPrep, gDurPrep, true),
+                pergunta("Começar", chipsDias, gDiasAntes, true));
+        opcoesPrep.getChildren().forEach(n -> n.getStyleClass().add("pergunta-prep"));
+        previaPrep.getStyleClass().add("criador-previa");
+        previaPrep.setWrapText(true);
+        previaPrep.setMaxWidth(Double.MAX_VALUE);
+        opcoesPrep.getChildren().add(previaPrep);
+        opcoesPrep.visibleProperty().bind(prepLigada.selectedProperty());
+        opcoesPrep.managedProperty().bind(prepLigada.selectedProperty());
+        secaoPrep.getChildren().addAll(cabPrep, opcoesPrep);
+        secaoPrep.getStyleClass().add("criador-prep");
+        prepLigada.selectedProperty().addListener(o -> atualizar());
+
         // ---- resumo ----
         tecnicaLabel.getStyleClass().add("criador-tecnica");
         sugestaoLabel.getStyleClass().add("criador-sugestao");
@@ -175,7 +226,7 @@ public class CriadorRapido {
         HBox botoes = new HBox(10, espaco2, cancelar, agendar);
         botoes.setAlignment(Pos.CENTER_RIGHT);
 
-        caixa.getChildren().addAll(cabecalho, pTipo, pMateria, pPrioridade, pDuracao, pTitulo, pCor, resumo, botoes);
+        caixa.getChildren().addAll(cabecalho, pTipo, pMateria, pPrioridade, pDuracao, pTitulo, pCor, secaoPrep, resumo, botoes);
         caixa.getStyleClass().add("criador");
         caixa.setPrefWidth(440);
         caixa.setMaxWidth(440);
@@ -184,7 +235,10 @@ public class CriadorRapido {
         selecionar(gTipo, TipoTarefa.ESTUDO);
         selecionar(gPrioridade, Prioridade.MEDIA);
         selecionar(gDuracao, 50);
-        for (ToggleGroup g : List.of(gTipo, gMateria, gPrioridade, gDuracao)) {
+        selecionar(gSessoes, 2);
+        selecionar(gDurPrep, 50);
+        selecionar(gDiasAntes, 2);
+        for (ToggleGroup g : List.of(gTipo, gMateria, gPrioridade, gDuracao, gSessoes, gDurPrep, gDiasAntes)) {
             g.selectedToggleProperty().addListener(o -> atualizar());
         }
         atualizar();
@@ -211,7 +265,7 @@ public class CriadorRapido {
     }
 
     /** Abre a janela e espera. Devolve a tarefa criada (ainda não salva) ou vazio se cancelou. */
-    public Optional<Lembrete> mostrar() {
+    public Optional<Criacao> mostrar() {
         stage.showAndWait();
         return Optional.ofNullable(resultado);
     }
@@ -265,6 +319,7 @@ public class CriadorRapido {
             case DIGIT2, NUMPAD2 -> novo = 1;
             case DIGIT3, NUMPAD3 -> novo = 2;
             case DIGIT4, NUMPAD4 -> novo = 3;
+            case DIGIT5, NUMPAD5 -> novo = 4;
             default -> { return; }
         }
         if (novo >= 0 && novo < opcoes.size()) {
@@ -361,6 +416,60 @@ public class CriadorRapido {
             f.play();
         }
         agendar.setDisable(sugestao == null);
+        atualizarPreparacao(tipo, materia, prioridade, dur);
+    }
+
+    private boolean prepAtiva(TipoTarefa tipo) {
+        return tipo.geraPreparacao() && prepLigada.isSelected();
+    }
+
+    /** Mostra a seção só para prova/apresentação/trabalho e calcula a prévia das sessões. */
+    private void atualizarPreparacao(TipoTarefa tipo, String materia, Prioridade prioridade, int dur) {
+        boolean mostrar = tipo.geraPreparacao();
+        if (secaoPrep.isVisible() != mostrar) {
+            secaoPrep.setVisible(mostrar);
+            secaoPrep.setManaged(mostrar);
+            Platform.runLater(stage::sizeToScene);
+        }
+        previa = List.of();
+        if (!prepAtiva(tipo) || sugestao == null) {
+            previaPrep.setText("");
+            return;
+        }
+        int n = (Integer) valor(gSessoes);
+        Lembrete evento = montarEvento(tipo, materia, prioridade, dur);
+        previa = preparacao.planejar(evento, n, (Integer) valor(gDurPrep), (Integer) valor(gDiasAntes),
+                lembretes.todas(), LocalDateTime.now());
+        previaPrep.setText(textoPrevia(previa, n));
+    }
+
+    static String textoPrevia(List<Lembrete> sessoes, int pedidas) {
+        if (sessoes.isEmpty()) return "⚠ Nenhum horário livre antes do evento para estudar.";
+        String horarios = sessoes.stream().map(CriadorRapido::diaEHora).collect(Collectors.joining(", "));
+        int ultima = horarios.lastIndexOf(", ");
+        if (ultima >= 0) horarios = horarios.substring(0, ultima) + " e " + horarios.substring(ultima + 2);
+        String texto = "Vou criar " + sessoes.size() + (sessoes.size() == 1 ? " sessão" : " sessões")
+                + " de estudo: " + horarios;
+        int fora = pedidas - sessoes.size();
+        if (fora > 0) texto += "\n⚠ " + fora + (fora == 1 ? " não coube" : " não couberam") + " antes do evento.";
+        return texto;
+    }
+
+    private static String diaEHora(Lembrete l) {
+        String dia = l.getDia().getDayOfWeek().getDisplayName(TextStyle.SHORT, PT).replace(".", "");
+        return Character.toUpperCase(dia.charAt(0)) + dia.substring(1) + " " + l.getInicio().format(HH_MM);
+    }
+
+    private Lembrete montarEvento(TipoTarefa tipo, String materia, Prioridade prioridade, int dur) {
+        String titulo = campoTitulo.getText().isBlank() ? gerarTitulo(tipo, materia) : campoTitulo.getText().trim();
+        Lembrete l = new Lembrete(titulo, prioridade);
+        l.setTipo(tipo);
+        l.setMateria(materia);
+        l.setDuracao(dur);
+        l.setTecnica(SchedulerService.tecnicaPara(tipo, dur));
+        l.setCor(seletorCor.getValor());
+        l.agendar(sugestao.inicio().toLocalDate(), sugestao.inicio().toLocalTime());
+        return l;
     }
 
     private static String gerarTitulo(TipoTarefa tipo, String materia) {
@@ -380,16 +489,15 @@ public class CriadorRapido {
         TipoTarefa tipo = (TipoTarefa) valor(gTipo);
         String materia = (String) valor(gMateria);
         int dur = (Integer) valor(gDuracao);
-        String titulo = campoTitulo.getText().isBlank() ? gerarTitulo(tipo, materia) : campoTitulo.getText().trim();
-
-        Lembrete l = new Lembrete(titulo, (Prioridade) valor(gPrioridade));
-        l.setTipo(tipo);
-        l.setMateria(materia);
-        l.setDuracao(dur);
-        l.setTecnica(SchedulerService.tecnicaPara(tipo, dur));
-        l.setCor(seletorCor.getValor());
-        l.agendar(sugestao.inicio().toLocalDate(), sugestao.inicio().toLocalTime());
-        resultado = l;
+        Lembrete l = montarEvento(tipo, materia, (Prioridade) valor(gPrioridade), dur);
+        List<Lembrete> preps = List.of();
+        int pedidas = 0;
+        if (prepAtiva(tipo)) { // replaneja com o título final (a prévia pode ter outro)
+            pedidas = (Integer) valor(gSessoes);
+            preps = preparacao.planejar(l, pedidas, (Integer) valor(gDurPrep), (Integer) valor(gDiasAntes),
+                    lembretes.todas(), LocalDateTime.now());
+        }
+        resultado = new Criacao(l, preps, pedidas);
         fechar();
     }
 

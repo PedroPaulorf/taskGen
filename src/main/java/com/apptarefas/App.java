@@ -67,7 +67,7 @@ public class App extends Application {
                 () -> pTimer[0].setSelected(true));
 
         CalendarioTab agenda = new CalendarioTab(lembretes, materias, sessoes, streak, new PerfilService(),
-                fluxo::comecarDireto);
+                toast, fluxo::comecarDireto);
         TimerTab timer = new TimerTab(timerService, sessoes, fluxo::escolherNoTimer);
         TecnicasTab tecnicas = new TecnicasTab(timerService.tecnicaProperty(), streak, sessoes, fluxo::usarTecnica);
 

@@ -34,8 +34,9 @@ public class SugestaoService {
 
         List<Sugestao> sugestoes = new ArrayList<>();
         for (Lembrete t : tarefas) {
-            if (t.isFeito() || t.getTipo() == TipoTarefa.PROVA) continue;
+            if (t.isFeito() || ehEvento(t)) continue;
             List<Fator> fatores = fatores(t, tecnica, provas, agora);
+            fatorPreparacao(t, tarefas, agora).ifPresent(fatores::add);
             int pontos = fatores.stream().mapToInt(Fator::pontos).sum();
             String motivo = fatores.stream()
                     .filter(f -> f.pontos() > 0)
@@ -107,6 +108,26 @@ public class SugestaoService {
             }
         }
         return f;
+    }
+
+    /** Provas e apresentações são o evento em si, não algo para focar. */
+    private static boolean ehEvento(Lembrete t) {
+        return t.getTipo() == TipoTarefa.PROVA || t.getTipo() == TipoTarefa.APRESENTACAO;
+    }
+
+    /** Sessão de preparação com o evento em até 2 dias: +20 ("🎤 Apresentação em 2 dias"). */
+    private static java.util.Optional<Fator> fatorPreparacao(Lembrete t, List<Lembrete> tarefas, LocalDateTime agora) {
+        if (t.getVinculadaA() == null) return java.util.Optional.empty();
+        return tarefas.stream()
+                .filter(e -> t.getVinculadaA().equals(e.getId()) && e.isAgendado() && !e.isFeito())
+                .findFirst()
+                .flatMap(e -> {
+                    long d = ChronoUnit.DAYS.between(agora.toLocalDate(), e.getDia());
+                    if (d < 0 || d > 2 || !e.getInicioDataHora().isAfter(agora)) return java.util.Optional.empty();
+                    String quando = d == 0 ? "hoje" : "em " + d + (d == 1 ? " dia" : " dias");
+                    return java.util.Optional.of(new Fator(20,
+                            e.getTipo().getEmoji() + " " + e.getTipo().getNome() + " " + quando));
+                });
     }
 
     /** Há quantos dias a tarefa está esperando (pela criação ou pela data em que deveria ter sido feita). */

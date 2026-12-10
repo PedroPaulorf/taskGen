@@ -283,10 +283,10 @@ public class EscolherTarefaDialog extends ModalBase {
     }
 
     private void criarTarefa() {
-        Optional<Lembrete> nova = new CriadorRapido(stage, lembretes, materias, null).mostrar();
-        nova.ifPresent(l -> {
-            lembretes.adicionar(l);
-            construir(l);
+        Optional<CriadorRapido.Criacao> nova = new CriadorRapido(stage, lembretes, materias, null).mostrar();
+        nova.ifPresent(c -> {
+            lembretes.adicionarComPreparacoes(c.tarefa(), c.preparacoes());
+            construir(c.tarefa());
         });
     }
 

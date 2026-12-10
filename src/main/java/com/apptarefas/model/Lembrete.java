@@ -27,6 +27,8 @@ public class Lembrete {
     private int sessoes;
     /** Cor escolhida pela pessoa (#RRGGBB). null = cor padrão do tipo. */
     private String cor;
+    /** Id da tarefa principal (prova, apresentação, entrega) que esta sessão prepara. null = solta. */
+    private String vinculadaA;
 
     public Lembrete() {
     }
@@ -75,6 +77,9 @@ public class Lembrete {
 
     public String getCor() { return cor; }
     public void setCor(String cor) { this.cor = cor; }
+
+    public String getVinculadaA() { return vinculadaA; }
+    public void setVinculadaA(String vinculadaA) { this.vinculadaA = vinculadaA; }
 
     public boolean isAgendado() {
         return data != null && horario != null;

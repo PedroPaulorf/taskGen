@@ -18,12 +18,22 @@ import javafx.scene.control.Label;
 import javafx.scene.control.TextField;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.VBox;
+import javafx.scene.control.Button;
 import javafx.stage.Window;
+
+import java.time.format.DateTimeFormatter;
+import java.time.format.TextStyle;
+import java.util.List;
+import java.util.Locale;
+import java.util.function.Supplier;
 
 /** Janela para criar ou editar uma tarefa. */
 public class TarefaDialog extends Dialog<TarefaDialog.Acao> {
 
     public enum Acao { SALVAR, EXCLUIR }
+
+    private static final Locale PT = Locale.of("pt", "BR");
+    private static final DateTimeFormatter HH_MM = DateTimeFormatter.ofPattern("HH:mm");
 
     private final TextField titulo = new TextField();
     private final ComboBox<Prioridade> prioridade = new ComboBox<>();
@@ -88,6 +98,53 @@ public class TarefaDialog extends Dialog<TarefaDialog.Acao> {
 
         setResultConverter(bt -> bt == salvar ? Acao.SALVAR : bt == excluir ? Acao.EXCLUIR : null);
         setOnShown(e -> Platform.runLater(titulo::requestFocus));
+    }
+
+    /**
+     * Evento com preparação: mostra a lista das sessões vinculadas e o botão "+ Adicionar preparação".
+     *
+     * @param vinculadas sessões atuais (lidas de novo depois de adicionar)
+     * @param adicionar  cria mais uma sessão; devolve uma mensagem de erro ou null se deu certo
+     */
+    public void mostrarPreparacoes(Supplier<List<Lembrete>> vinculadas, Supplier<String> adicionar) {
+        Label rotulo = new Label("📚 Preparação");
+        rotulo.getStyleClass().add("pergunta-titulo");
+        VBox lista = new VBox(4);
+        Label aviso = new Label();
+        aviso.getStyleClass().add("texto-alerta");
+        aviso.setManaged(false);
+        Runnable preencher = () -> {
+            lista.getChildren().clear();
+            List<Lembrete> preps = vinculadas.get();
+            if (preps.isEmpty()) {
+                Label vazio = new Label("Nenhuma sessão de preparação ainda");
+                vazio.getStyleClass().add("prep-item");
+                lista.getChildren().add(vazio);
+            }
+            for (Lembrete p : preps) {
+                String quando = p.isAgendado()
+                        ? p.getDia().getDayOfWeek().getDisplayName(TextStyle.SHORT, PT).replace(".", "") + " "
+                          + p.getDia().getDayOfMonth() + " · " + p.getInicio().format(HH_MM)
+                        : "sem horário";
+                Label item = new Label((p.isFeito() ? "✅ " : "○ ") + quando + " — " + p.getDuracao() + " min");
+                item.getStyleClass().add("prep-item");
+                if (p.isFeito()) item.getStyleClass().add("feito");
+                lista.getChildren().add(item);
+            }
+        };
+        preencher.run();
+        Button mais = new Button("+ Adicionar preparação");
+        mais.getStyleClass().addAll("flat", "toast-acao");
+        mais.setOnAction(e -> {
+            String erro = adicionar.get();
+            aviso.setText(erro == null ? "" : erro);
+            aviso.setManaged(erro != null);
+            preencher.run();
+            getDialogPane().getScene().getWindow().sizeToScene();
+        });
+        VBox secao = new VBox(6, rotulo, lista, mais, aviso);
+        secao.getStyleClass().add("dialog-prep");
+        ((VBox) getDialogPane().getContent()).getChildren().add(secao);
     }
 
     public String getTitulo() { return titulo.getText().trim(); }
