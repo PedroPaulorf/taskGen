@@ -3,6 +3,7 @@ package com.apptarefas.view;
 import com.apptarefas.model.Lembrete;
 import com.apptarefas.model.Tecnica;
 import com.apptarefas.service.SessaoService;
+import com.apptarefas.service.SomService;
 import com.apptarefas.service.TimerService;
 import javafx.animation.Interpolator;
 import javafx.animation.KeyFrame;
@@ -13,7 +14,9 @@ import javafx.geometry.Pos;
 import javafx.scene.control.Button;
 import javafx.scene.control.Hyperlink;
 import javafx.scene.control.Label;
+import javafx.scene.control.Slider;
 import javafx.scene.control.Tab;
+import javafx.scene.control.Tooltip;
 import javafx.scene.control.ToggleButton;
 import javafx.scene.control.ToggleGroup;
 import javafx.scene.layout.HBox;
@@ -49,7 +52,7 @@ public class TimerTab extends Tab {
     /**
      * @param escolherTarefa abre o modal "Escolher tarefa" (Vincular / Trocar tarefa)
      */
-    public TimerTab(TimerService timer, SessaoService sessoes, Runnable escolherTarefa) {
+    public TimerTab(TimerService timer, SessaoService sessoes, SomService som, Runnable escolherTarefa) {
         super("Timer");
         this.timer = timer;
         this.sessoes = sessoes;
@@ -155,6 +158,39 @@ public class TimerTab extends Tab {
         HBox botoes = new HBox(14, principal, resetar);
         botoes.setAlignment(Pos.CENTER);
 
+        // ---- som ----
+        FontIcon iconeSom = new FontIcon(som.ligado() ? Feather.BELL : Feather.BELL_OFF);
+        Button botaoSom = new Button(null, iconeSom);
+        botaoSom.getStyleClass().addAll("flat", "botao-som");
+        botaoSom.setFocusTraversable(false);
+        Slider volume = new Slider(0, 1, som.volume());
+        volume.getStyleClass().add("volume");
+        volume.setPrefWidth(110);
+        volume.setFocusTraversable(false);
+        volume.setDisable(!som.ligado());
+        Tooltip dicaSom = new Tooltip();
+        botaoSom.setTooltip(dicaSom);
+        Runnable textoSom = () -> dicaSom.setText(som.ligado()
+                ? "Som ligado (fim do foco e da pausa) — clique para silenciar" : "Som desligado — clique para ligar");
+        textoSom.run();
+        botaoSom.setOnAction(e -> {
+            som.definirLigado(!som.ligado());
+            iconeSom.setIconCode(som.ligado() ? Feather.BELL : Feather.BELL_OFF);
+            volume.setDisable(!som.ligado());
+            textoSom.run();
+        });
+        // grava e toca uma amostra só ao soltar o controle (não a cada pixel arrastado)
+        volume.valueChangingProperty().addListener((o, antes, mudando) -> {
+            if (!mudando) aplicarVolume(som, volume.getValue());
+        });
+        volume.setOnMouseReleased(e -> {
+            if (!volume.isValueChanging()) aplicarVolume(som, volume.getValue());
+        });
+        Tooltip.install(volume, new Tooltip("Volume do alerta"));
+        HBox linhaSom = new HBox(6, botaoSom, volume);
+        linhaSom.setAlignment(Pos.CENTER);
+        linhaSom.getStyleClass().add("linha-som");
+
         // ---- no que estou focando ----
         Label focandoEm = new Label("Focando em:");
         focandoEm.getStyleClass().add("foco-rotulo");
@@ -201,7 +237,7 @@ public class TimerTab extends Tab {
         sessoes.aoMudar(atualizarFoco);
         atualizarFoco.run();
 
-        VBox root = new VBox(18, seletor, fases, painelFoco, anel, botoes);
+        VBox root = new VBox(18, seletor, fases, painelFoco, anel, botoes, linhaSom);
         root.setAlignment(Pos.CENTER);
         root.getStyleClass().add("conteudo");
         VBox.setMargin(anel, new javafx.geometry.Insets(12, 0, 12, 0));
@@ -209,6 +245,12 @@ public class TimerTab extends Tab {
 
         atualizarFase.run();
         atualizarArco(false);
+    }
+
+    private static void aplicarVolume(SomService som, double v) {
+        if (Math.abs(som.volume() - v) < 0.005) return;
+        som.definirVolume(v);
+        FluxoFoco.testarSom(som.volumeParaTocar());
     }
 
     /** Anel cheio = tempo restante total. No foco do Flowtime o anel enche a cada hora. */

@@ -11,8 +11,9 @@ import java.awt.RenderingHints;
 import java.awt.SystemTray;
 import java.awt.TrayIcon;
 import java.awt.image.BufferedImage;
+import java.util.List;
 
-/** Som curto e notificação do sistema no fim de uma sessão. Falhas são ignoradas (não são essenciais). */
+/** Sons do timer e notificação do sistema. Falhas são ignoradas (não são essenciais). */
 final class Alertas {
 
     /** -Dtaskgen.silencioso=true desliga som e notificação (útil em testes automáticos). */
@@ -23,18 +24,41 @@ final class Alertas {
     private Alertas() {
     }
 
-    /** Dois bipes suaves (gerados na hora, sem arquivo de áudio). */
-    static void tocarSom() {
-        if (SILENCIOSO) return;
+    /** Uma nota do som: frequência (Hz), quando começa (s) e quanto dura (s). */
+    record Nota(double freq, double inicio, double duracao) {}
+
+    static final float TAXA = 44_100f;
+
+    /** Fim do foco: acorde de 3 notas subindo (dó–mi–sol), que se somam e vão sumindo. */
+    static final List<Nota> FIM_FOCO = List.of(
+            new Nota(523.25, 0.00, 1.25),
+            new Nota(659.25, 0.13, 1.12),
+            new Nota(783.99, 0.26, 0.99));
+
+    /** Fim da pausa: duas notas suaves, "bora voltar" (lá → ré). */
+    static final List<Nota> FIM_PAUSA = List.of(
+            new Nota(440.00, 0.00, 0.55),
+            new Nota(587.33, 0.24, 0.75));
+
+    /** Acorde do fim do foco. {@code volume} de 0 a 1 (0 = não toca). */
+    static void tocarFimFoco(double volume) {
+        tocar(FIM_FOCO, volume);
+    }
+
+    /** Duas notas do fim da pausa. */
+    static void tocarFimPausa(double volume) {
+        tocar(FIM_PAUSA, volume);
+    }
+
+    /** Toca numa thread separada para não travar a interface. */
+    static void tocar(List<Nota> notas, double volume) {
+        if (SILENCIOSO || volume <= 0) return;
+        byte[] pcm = sintetizar(notas, volume);
         Thread t = new Thread(() -> {
-            float taxa = 44_100f;
-            try (SourceDataLine linha = AudioSystem.getSourceDataLine(new AudioFormat(taxa, 16, 1, true, false))) {
+            try (SourceDataLine linha = AudioSystem.getSourceDataLine(new AudioFormat(TAXA, 16, 1, true, false))) {
                 linha.open();
                 linha.start();
-                byte[] a = tom(880, 0.12, taxa);
-                byte[] b = tom(1320, 0.18, taxa);
-                linha.write(a, 0, a.length);
-                linha.write(b, 0, b.length);
+                linha.write(pcm, 0, pcm.length);
                 linha.drain();
             } catch (Exception | LinkageError e) {
                 System.err.println("Sem som: " + e.getMessage());
@@ -44,12 +68,35 @@ final class Alertas {
         t.start();
     }
 
-    private static byte[] tom(double freq, double segundos, float taxa) {
-        int n = (int) (segundos * taxa);
+    /**
+     * PCM 16 bits mono. Cada nota tem ataque curto (fade in), decaimento suave e fade out no fim,
+     * então a onda começa e termina em zero (sem estalos).
+     */
+    static byte[] sintetizar(List<Nota> notas, double volume) {
+        double total = notas.stream().mapToDouble(n -> n.inicio() + n.duracao()).max().orElse(0);
+        int n = (int) (total * TAXA);
+        double[] mix = new double[n];
+        for (Nota nota : notas) {
+            int ini = (int) (nota.inicio() * TAXA);
+            int len = Math.min((int) (nota.duracao() * TAXA), n - ini);
+            int ataque = (int) (0.015 * TAXA);
+            int saida = (int) (0.08 * TAXA);
+            for (int i = 0; i < len; i++) {
+                double t = i / (double) TAXA;
+                double env = Math.min(1, i / (double) ataque)            // fade in
+                        * Math.exp(-t / (nota.duracao() * 0.45))           // decaimento natural
+                        * Math.min(1, (len - 1 - i) / (double) saida);     // fade out
+                double onda = Math.sin(2 * Math.PI * nota.freq() * t)
+                        + 0.18 * Math.sin(2 * Math.PI * 2 * nota.freq() * t); // harmônico para soar "redondo"
+                mix[ini + i] += onda * env;
+            }
+        }
+        double pico = 0;
+        for (double v : mix) pico = Math.max(pico, Math.abs(v));
+        double ganho = pico == 0 ? 0 : 0.6 * Math.max(0, Math.min(1, volume)) * 32767 / pico;
         byte[] buf = new byte[n * 2];
         for (int i = 0; i < n; i++) {
-            double envelope = Math.min(1, Math.min(i / (taxa * 0.01), (n - i) / (taxa * 0.04)));
-            short v = (short) (Math.sin(2 * Math.PI * freq * i / taxa) * 9000 * envelope);
+            short v = (short) Math.round(mix[i] * ganho);
             buf[2 * i] = (byte) v;
             buf[2 * i + 1] = (byte) (v >> 8);
         }

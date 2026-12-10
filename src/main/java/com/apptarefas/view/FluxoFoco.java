@@ -9,6 +9,7 @@ import com.apptarefas.service.LembreteService;
 import com.apptarefas.service.MateriaService;
 import com.apptarefas.service.SchedulerService;
 import com.apptarefas.service.SessaoService;
+import com.apptarefas.service.SomService;
 import com.apptarefas.service.SugestaoService;
 import com.apptarefas.service.TimerService;
 import com.apptarefas.service.TimerService.FimDeFoco;
@@ -44,11 +45,13 @@ public class FluxoFoco {
     private final SessaoService sessoes;
     private final SugestaoService sugestoes = new SugestaoService();
     private final Toast toast;
+    private final SomService som;
     private final Runnable irParaTimer;
     private Runnable desfazer;
 
     public FluxoFoco(Stage stage, TimerService timer, LembreteService lembretes, MateriaService materias,
-                     SessaoService sessoes, Toast toast, Runnable irParaTimer) {
+                     SessaoService sessoes, SomService som, Toast toast, Runnable irParaTimer) {
+        this.som = som;
         this.stage = stage;
         this.timer = timer;
         this.lembretes = lembretes;
@@ -57,6 +60,12 @@ public class FluxoFoco {
         this.toast = toast;
         this.irParaTimer = irParaTimer;
         timer.onFimFoco(this::aoTerminarFoco);
+        timer.onFimPausa(this::aoTerminarPausa);
+    }
+
+    private void aoTerminarPausa() {
+        Alertas.tocarFimPausa(som.volumeParaTocar());
+        if (!stage.isFocused()) Alertas.notificar("⏰ Pausa acabou", "Hora de voltar ao foco");
     }
 
     // ---------- entradas ----------
@@ -138,7 +147,7 @@ public class FluxoFoco {
 
     private void perguntar(FimDeFoco fim, SessaoFoco sessao) {
         Lembrete tarefa = fim.tarefa() != null && !fim.tarefa().isFeito() ? fim.tarefa() : null;
-        Alertas.tocarSom();
+        Alertas.tocarFimFoco(som.volumeParaTocar());
         if (!stage.isFocused()) {
             Alertas.notificar("🎉 Sessão concluída!", fim.minutos() + " min de foco"
                     + (tarefa != null ? " em " + EscolherTarefaDialog.semEmojiInicial(tarefa.getTitulo()) : ""));
@@ -195,6 +204,11 @@ public class FluxoFoco {
             irParaTimer.run();
         });
         toast.mostrar(Duration.seconds(12), () -> desfazer = null, linha1, linhaToast(sugestao, continuar));
+    }
+
+    /** Amostra do som (ao mexer no volume na aba Timer). */
+    public static void testarSom(double volume) {
+        Alertas.tocarFimPausa(volume);
     }
 
     /** Remove o ícone de notificação ao fechar o app. */

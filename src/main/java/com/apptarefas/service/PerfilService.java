@@ -12,9 +12,11 @@ import java.util.Locale;
  */
 public class PerfilService {
 
-    /** Conteúdo do config.json. */
+    /** Conteúdo do config.json (compartilhado com o {@link SomService}; campos novos vêm null em arquivos antigos). */
     public static class Config {
         public String nome;
+        public Boolean somLigado;
+        public Double volume;
     }
 
     private final ArquivoJson<Config> arquivo;
@@ -37,7 +39,9 @@ public class PerfilService {
 
     public void definirNome(String nome) {
         config.nome = nome == null ? null : nome.trim();
-        arquivo.escrever(config);
+        Config noDisco = arquivo.ler(); // relê para não apagar o que outro serviço gravou
+        noDisco.nome = config.nome;
+        arquivo.escrever(noDisco);
     }
 
     /** "ana" → "Ana"; "joão silva" → "João"; "jp123" → "". */

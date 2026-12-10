@@ -6,6 +6,7 @@ import com.apptarefas.service.LembreteService;
 import com.apptarefas.service.MateriaService;
 import com.apptarefas.service.PerfilService;
 import com.apptarefas.service.SessaoService;
+import com.apptarefas.service.SomService;
 import com.apptarefas.service.TimerService;
 import com.apptarefas.view.CalendarioTab;
 import com.apptarefas.view.FluxoFoco;
@@ -63,12 +64,13 @@ public class App extends Application {
 
         // as abas e o fluxo se referenciam: o fluxo troca de aba, as abas chamam o fluxo
         ToggleButton[] pTimer = new ToggleButton[1];
-        fluxo = new FluxoFoco(stage, timerService, lembretes, materias, sessoes, toast,
+        SomService som = new SomService();
+        fluxo = new FluxoFoco(stage, timerService, lembretes, materias, sessoes, som, toast,
                 () -> pTimer[0].setSelected(true));
 
         CalendarioTab agenda = new CalendarioTab(lembretes, materias, sessoes, streak, new PerfilService(),
                 toast, fluxo::comecarDireto);
-        TimerTab timer = new TimerTab(timerService, sessoes, fluxo::escolherNoTimer);
+        TimerTab timer = new TimerTab(timerService, sessoes, som, fluxo::escolherNoTimer);
         TecnicasTab tecnicas = new TecnicasTab(timerService.tecnicaProperty(), streak, sessoes, fluxo::usarTecnica);
 
         ToggleButton pAgenda = pilula("Agenda", Feather.CALENDAR, agenda.getContent());

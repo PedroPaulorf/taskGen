@@ -50,6 +50,7 @@ public class TimerService {
     private final IntSupplier metaKaizen;
     private final IntSupplier streakKaizen;
     private final List<Consumer<FimDeFoco>> ouvintesFim = new CopyOnWriteArrayList<>();
+    private final List<Runnable> ouvintesFimPausa = new CopyOnWriteArrayList<>();
 
     private final ObjectProperty<Tecnica> tecnica = new SimpleObjectProperty<>(Tecnica.POMODORO);
     private final ObjectProperty<Fase> fase = new SimpleObjectProperty<>(Fase.FOCO);
@@ -82,6 +83,11 @@ public class TimerService {
 
     public void onFimFoco(Consumer<FimDeFoco> ouvinte) {
         ouvintesFim.add(ouvinte);
+    }
+
+    /** Chamado quando uma pausa chega ao fim sozinha (não quando é pulada). */
+    public void onFimPausa(Runnable ouvinte) {
+        ouvintesFimPausa.add(ouvinte);
     }
 
     /** Troca de técnica (o que já foi focado no bloco atual é registrado como interrompido). */
@@ -222,6 +228,7 @@ public class TimerService {
                 continuarAposPausa = false;
                 iniciar();
             }
+            ouvintesFimPausa.forEach(Runnable::run);
             return;
         }
         FimDeFoco fim = fecharBloco(false);
