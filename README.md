@@ -57,7 +57,14 @@ O Java já vem dentro do pacote. Se o Windows mostrar "O Windows protegeu o comp
   - prioridade Alta → o quanto antes;
   - Média → hoje, se couber;
   - Baixa → o dia mais vazio da semana.
-- **Calendário semanal** com arrastar e soltar fluido, prévia do encaixe, redimensionamento, rolagem automática, linha da hora atual e cores por tipo (Prova, Estudo, Lembrete).
+- **Calendário semanal** com arrastar e soltar fluido, prévia do encaixe, redimensionamento, rolagem automática, linha da hora atual e cores por tipo (Prova, Apresentação, Estudo, Lembrete).
+- **Cor personalizada:** escolha uma de 8 cores (ou o padrão do tipo) no Criador rápido, na edição ou no botão direito do bloco → *Cor*. O texto fica escuro automaticamente em cores claras.
+- **Menu do botão direito** em blocos e tarefas da lista: Concluir/Reabrir, Cor, Editar, Excluir.
+- **Preparação automática:** ao criar uma Prova, Apresentação ou Trabalho, o app cria as sessões de estudo antes do evento (1–3 sessões, 25 min a 1h30, começando 1–3 dias antes), em dias diferentes e sem sobrepor nada, com prévia ("Vou criar 2 sessões de estudo: Qua 14:00 e Qui 09:00").
+  - o evento mostra "📚 1/2 preparações" e, ao concluir todas, "✅ Preparado";
+  - as sessões mostram "🔗 evento" — clique para ir até ele;
+  - mover o evento oferece reagendar as sessões; excluir pergunta se elas vão junto;
+  - no diálogo do evento: lista das preparações e "+ Adicionar preparação".
 - **Painel lateral:** streak do Kaizen, minutos de foco hoje com barra de meta, próxima prova ("faltam 3 dias") e lista de tarefas.
 - **Sugestão de tarefa por técnica**, com pontuação:
   - prioridade, data e provas próximas da mesma matéria;
@@ -71,6 +78,7 @@ O Java já vem dentro do pacote. Se o Windows mostrar "O Windows protegeu o comp
   - toda sessão é salva com técnica, minutos e resultado;
   - Resetar no meio registra a sessão como interrompida;
   - os cards de técnica mostram "Hoje: N sessões · X min".
+- **Alerta sonoro:** acorde de 3 notas no fim do foco e 2 notas suaves no fim da pausa, com notificação do sistema se a janela estiver em segundo plano. Na aba Timer, 🔔/🔕 liga/desliga e um slider ajusta o volume. `-Dtaskgen.silencioso=true` desliga som e notificações.
 
 ## Rodar a partir do código
 
@@ -82,7 +90,7 @@ cd TaskGen
 mvn javafx:run
 ```
 
-- Testes: `mvn test` (76 testes JUnit).
+- Testes: `mvn test` (112 testes JUnit).
 - **Modo de teste do timer** (25 min passam em 10 s):
   - Git Bash, Linux ou macOS: `TASKGEN_DEV=1 mvn javafx:run`
   - PowerShell: `$env:TASKGEN_DEV=1; mvn javafx:run`
@@ -109,7 +117,7 @@ Tudo fica no seu computador, em `~/.taskgen/` (no Windows, `%USERPROFILE%\.taskg
 | `materias.json` | matérias cadastradas |
 | `sessoes.json` | sessões de foco |
 | `progresso.json` | resumo: streak do Kaizen e minutos por dia |
-| `config.json` | seu nome na saudação |
+| `config.json` | seu nome na saudação, som ligado e volume |
 
 - Salva na hora a cada mudança, com gravação atômica (o JSON nunca fica pela metade).
 - Se um arquivo estiver corrompido, o app abre com a lista vazia e guarda uma cópia como `nome.json.corrompido-<data>`.
@@ -123,12 +131,14 @@ src/main/java/com/apptarefas/
 ├── model/                     # Lembrete (tarefa), SessaoFoco, Sugestao, Progresso, enums
 ├── persistencia/              # Repositorio<T>, JsonRepositorio, ArquivoJson, Json, Armazenamento
 ├── service/                   # regras de negócio, testáveis sem JavaFX
-│   ├── LembreteService        # tarefas, concluir/desfazer
+│   ├── LembreteService        # tarefas, concluir/desfazer, cor, vínculo com preparações
+│   ├── PreparacaoService      # planeja as sessões de estudo antes de um evento
+│   ├── Cores                  # paleta e contraste do texto
 │   ├── SchedulerService       # próximo horário livre
 │   ├── SugestaoService        # pontuação das tarefas por técnica
 │   ├── SessaoService          # sessões, minutos do dia, streak do Kaizen
 │   ├── TimerService           # relógio das técnicas, avisa o fim de cada bloco
-│   └── MateriaService, PerfilService
+│   └── MateriaService, PerfilService, SomService
 └── view/                      # telas: CalendarioTab, TimerTab, TecnicasTab, modais, FluxoFoco
 ```
 
