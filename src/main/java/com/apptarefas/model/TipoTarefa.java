@@ -3,7 +3,7 @@ package com.apptarefas.model;
 public enum TipoTarefa {
 
     PROVA("Prova", "📝", "#FF5C7A", true),
-    APRESENTACAO("Apresentação", "🎤", "#F5A524", true),
+    APRESENTACAO("Apresentação", "📢", "#F5A524", true),
     ESTUDO("Estudo", "📚", "#7C5CFF", false),
     TRABALHO("Trabalho", "💼", "#5B6B8C", true),
     OUTRO("Outro", "📌", "#5B6B8C", false);

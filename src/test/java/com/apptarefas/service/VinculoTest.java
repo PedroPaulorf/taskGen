@@ -31,7 +31,7 @@ class VinculoTest {
     void preparar() {
         repo = new RepositorioEmMemoria<>();
         service = new LembreteService(repo);
-        evento = new Lembrete("🎤 Seminário", Prioridade.ALTA);
+        evento = new Lembrete("📢 Seminário", Prioridade.ALTA);
         evento.setTipo(TipoTarefa.APRESENTACAO);
         evento.agendar(LocalDate.of(2026, 12, 4), LocalTime.of(14, 0)); // sexta
         preps = new PreparacaoService().planejar(evento, 2, 50, 2, List.of(evento), AGORA);

@@ -23,7 +23,7 @@ class PreparacaoServiceTest {
     private final PreparacaoService service = new PreparacaoService();
 
     private static Lembrete evento(LocalDate dia, LocalTime hora) {
-        Lembrete e = new Lembrete("🎤 Apresentação do seminário", Prioridade.ALTA);
+        Lembrete e = new Lembrete("📢 Apresentação do seminário", Prioridade.ALTA);
         e.setTipo(TipoTarefa.APRESENTACAO);
         e.setMateria("História");
         e.setDuracao(60);
@@ -70,7 +70,7 @@ class PreparacaoServiceTest {
     void sessoesVemPreenchidasELigadasAoEvento() {
         Lembrete ev = evento(SEXTA, LocalTime.of(14, 0));
         Lembrete s = service.planejar(ev, 1, 90, 2, List.of(ev), AGORA).get(0);
-        assertEquals("📚 Preparar: 🎤 Apresentação do seminário", s.getTitulo());
+        assertEquals("📚 Preparar: 📢 Apresentação do seminário", s.getTitulo());
         assertEquals(TipoTarefa.ESTUDO, s.getTipo());
         assertEquals("História", s.getMateria());
         assertEquals(ev.getId(), s.getVinculadaA());

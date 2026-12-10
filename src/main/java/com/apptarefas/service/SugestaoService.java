@@ -115,7 +115,7 @@ public class SugestaoService {
         return t.getTipo() == TipoTarefa.PROVA || t.getTipo() == TipoTarefa.APRESENTACAO;
     }
 
-    /** Sessão de preparação com o evento em até 2 dias: +20 ("🎤 Apresentação em 2 dias"). */
+    /** Sessão de preparação com o evento em até 2 dias: +20 ("📢 Apresentação em 2 dias"). */
     private static java.util.Optional<Fator> fatorPreparacao(Lembrete t, List<Lembrete> tarefas, LocalDateTime agora) {
         if (t.getVinculadaA() == null) return java.util.Optional.empty();
         return tarefas.stream()
