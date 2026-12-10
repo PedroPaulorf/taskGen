@@ -21,6 +21,9 @@ import javafx.geometry.Pos;
 import javafx.scene.Scene;
 import javafx.scene.control.Button;
 import javafx.scene.control.CheckBox;
+import javafx.scene.control.ScrollPane;
+import javafx.geometry.Rectangle2D;
+import javafx.stage.Screen;
 import javafx.scene.control.Label;
 import javafx.scene.control.TextField;
 import javafx.scene.control.Toggle;
@@ -226,7 +229,16 @@ public class CriadorRapido {
         HBox botoes = new HBox(10, espaco2, cancelar, agendar);
         botoes.setAlignment(Pos.CENTER_RIGHT);
 
-        caixa.getChildren().addAll(cabecalho, pTipo, pMateria, pPrioridade, pDuracao, pTitulo, pCor, secaoPrep, resumo, botoes);
+        // o meio rola quando não cabe na tela (ex.: com a seção de Preparação aberta);
+        // cabeçalho e botões ficam sempre visíveis
+        VBox perguntas = new VBox(16, pTipo, pMateria, pPrioridade, pDuracao, pTitulo, pCor, secaoPrep, resumo);
+        ScrollPane rolagem = new ScrollPane(perguntas);
+        rolagem.setFitToWidth(true);
+        rolagem.setHbarPolicy(ScrollPane.ScrollBarPolicy.NEVER);
+        rolagem.getStyleClass().add("criador-rolagem");
+        rolagem.setMaxHeight(alturaMaximaDoMeio(dono));
+        VBox.setVgrow(rolagem, Priority.ALWAYS);
+        caixa.getChildren().addAll(cabecalho, rolagem, botoes);
         caixa.getStyleClass().add("criador");
         caixa.setPrefWidth(440);
         caixa.setMaxWidth(440);
@@ -258,6 +270,7 @@ public class CriadorRapido {
             if (dono != null) {
                 stage.setX(dono.getX() + (dono.getWidth() - stage.getWidth()) / 2);
                 stage.setY(dono.getY() + (dono.getHeight() - stage.getHeight()) / 2);
+                manterNaTela();
             }
             animarEntrada();
             pTipo.requestFocus();
@@ -429,7 +442,10 @@ public class CriadorRapido {
         if (secaoPrep.isVisible() != mostrar) {
             secaoPrep.setVisible(mostrar);
             secaoPrep.setManaged(mostrar);
-            Platform.runLater(stage::sizeToScene);
+            Platform.runLater(() -> {
+                stage.sizeToScene();
+                manterNaTela();
+            });
         }
         previa = List.of();
         if (!prepAtiva(tipo) || sugestao == null) {
@@ -499,6 +515,28 @@ public class CriadorRapido {
         }
         resultado = new Criacao(l, preps, pedidas);
         fechar();
+    }
+
+    // ---- tamanho / posição ----
+
+    /** Altura disponível para as perguntas: a tela menos sombra, cabeçalho e botões. */
+    private static double alturaMaximaDoMeio(Window dono) {
+        return Math.max(240, telaDe(dono).getHeight() - 2 * 28 - 150);
+    }
+
+    private static Rectangle2D telaDe(Window dono) {
+        if (dono != null) {
+            List<Screen> telas = Screen.getScreensForRectangle(dono.getX(), dono.getY(), dono.getWidth(), dono.getHeight());
+            if (!telas.isEmpty()) return telas.get(0).getVisualBounds();
+        }
+        return Screen.getPrimary().getVisualBounds();
+    }
+
+    /** Não deixa a janela passar da borda de cima ou de baixo da tela. */
+    private void manterNaTela() {
+        Rectangle2D tela = telaDe(stage.getOwner());
+        double y = Math.min(stage.getY(), tela.getMaxY() - stage.getHeight());
+        stage.setY(Math.max(tela.getMinY(), y));
     }
 
     // ---- animações ----

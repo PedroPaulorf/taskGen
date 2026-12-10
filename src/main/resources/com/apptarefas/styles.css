@@ -881,3 +881,8 @@
     -fx-padding: 10 0 0 0;
     -fx-border-color: rgba(255, 255, 255, 0.08) transparent transparent transparent;
 }
+
+/* Criador rápido: área das perguntas rola quando não cabe na tela */
+.criador-rolagem,
+.criador-rolagem > .viewport { -fx-background-color: transparent; -fx-background-insets: 0; -fx-padding: 0; }
+.criador-rolagem { -fx-border-width: 0; }
