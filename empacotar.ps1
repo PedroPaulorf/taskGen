@@ -1,7 +1,7 @@
 # Gera o taskGen para Windows com o Java embutido (quem baixa não precisa instalar o Java).
 #
 #   .\empacotar.ps1              -> dist\taskGen-windows.zip (extrair e abrir taskGen.exe)
-#   .\empacotar.ps1 -Tipo exe    -> dist\taskGen-1.0.0.exe (instalador; precisa do WiX Toolset 3 no PATH)
+#   .\empacotar.ps1 -Tipo exe    -> dist\taskGen-<versão>.exe (instalador; precisa do WiX Toolset 3 no PATH)
 #
 # Requisitos: JDK 21+ (com jpackage) e Maven.
 
@@ -11,8 +11,10 @@ param(
 )
 
 $ErrorActionPreference = "Stop"
-$versao = "1.0.0"
 Set-Location $PSScriptRoot
+# a versão vem do pom.xml (a mesma que aparece no título da janela)
+$versao = ([xml](Get-Content -Raw -Encoding UTF8 pom.xml)).project.version
+Write-Host "taskGen $versao"
 
 Write-Host "1/3 Compilando e testando..."
 mvn -q clean package

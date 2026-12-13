@@ -106,9 +106,28 @@ mvn javafx:run
 - **Modo de teste do timer** (25 min passam em 10 s):
   - Git Bash, Linux ou macOS: `TASKGEN_DEV=1 mvn javafx:run`
   - PowerShell: `$env:TASKGEN_DEV=1; mvn javafx:run`
-- Gerar o pacote para Windows (precisa do `jpackage`, que vem no JDK):
-  - `.\empacotar.ps1` gera `dist\taskGen-windows.zip`;
-  - `.\empacotar.ps1 -Tipo exe` gera um instalador `.exe` (precisa do [WiX Toolset 3](https://wixtoolset.org/)).
+
+### Gerar o .exe (Windows)
+
+Precisa do **JDK 21+** (o `jpackage` vem nele) e do **Maven** no PATH. Na raiz do projeto, depois de cada atualização:
+
+```powershell
+.\build-exe.bat
+```
+
+O script:
+1. fecha o `taskGen.exe` se estiver aberto;
+2. apaga a pasta `dist\` inteira (versões antigas);
+3. roda `mvn clean package` (compila e passa os testes);
+4. gera com o `jpackage` o app com o Java embutido.
+
+Resultado:
+- `dist\taskGen\taskGen.exe`: o app (o caminho é sempre o mesmo, então um atalho para ele continua valendo);
+- `dist\taskGen-windows.zip`: a mesma pasta compactada, para compartilhar.
+
+A versão vem da `<version>` do `pom.xml` e aparece no título da janela ("taskGen 1.1.0") e no fim do Perfil. Mude ela no `pom.xml` antes de gerar uma versão nova.
+
+Para um instalador `.exe` (com atalho no menu Iniciar), use `.\empacotar.ps1 -Tipo exe`. Ele precisa do [WiX Toolset 3](https://wixtoolset.org/).
 
 ## Stack
 

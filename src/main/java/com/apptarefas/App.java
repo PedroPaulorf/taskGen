@@ -143,7 +143,7 @@ public class App extends Application {
         scene.getAccelerators().put(new KeyCodeCombination(KeyCode.Z, KeyCombination.SHORTCUT_DOWN),
                 () -> fluxo.desfazer());
 
-        stage.setTitle("taskGen");
+        stage.setTitle("taskGen " + Versao.atual());
         stage.setScene(scene);
         stage.show();
     }

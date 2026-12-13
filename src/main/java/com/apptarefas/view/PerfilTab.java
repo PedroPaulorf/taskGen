@@ -254,7 +254,9 @@ public class PerfilTab {
         g.addRow(2, rotulo("Meta diária de foco"), linhaMeta);
         g.addRow(3, rotulo("Fim de semana"), fimDeSemana);
 
-        VBox v = new VBox(16, topo, g);
+        Label versao = new Label("taskGen " + com.apptarefas.Versao.atual());
+        versao.getStyleClass().add("texto-secundario");
+        VBox v = new VBox(16, topo, g, versao);
         v.getStyleClass().add("perfil-bloco");
         return v;
     }
