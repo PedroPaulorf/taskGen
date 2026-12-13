@@ -1022,7 +1022,7 @@ public class CalendarioTab extends Tab {
             Point2D g = grade.sceneToLocal(cenaX, cenaY);
             int dia = limitar((int) Math.floor((g.getX() - GUTTER) / colW()), 0, nDias() - 1);
             double topo = g.getY() - offYAlvo;
-            int min = limitar(arredondar(minDeY(topo)), inicioMin, Math.max(inicioMin, fimMin - dur));
+            int min = limitar(arredondar(minDeY(topo)), inicioMin, Math.max(inicioMin, (fimMin - dur) / SNAP * SNAP));
             alvoDia = diaDaCol(dia);
             alvoMin = min;
             proxy.mostrarHorario(LocalTime.of(min / 60, min % 60), dur);
