@@ -87,11 +87,12 @@ import java.util.stream.Collectors;
  */
 public class CalendarioTab extends Tab {
 
-    private static final double HORA_PX = 48;
+    /** Altura mínima de uma hora; com o horário enxuto a grade estica para preencher a tela. */
+    private static final double HORA_PX_MIN = 48;
+    private static final double ALTURA_RODAPE = 26;
     private static final double GUTTER = 56;
     private static final double ALTURA_CABECALHO = 88;
     private static final int META_ESTUDO_DIA = 180; // minutos de estudo que enchem a barrinha do dia
-    private static final int META_FOCO_PADRAO = 120; // meta do "Foco hoje" quando nada foi planejado
     private static final int SNAP = 15;
     private static final int DIA_MIN = 24 * 60;
     private static final Locale PT = Locale.of("pt", "BR");
@@ -124,7 +125,7 @@ public class CalendarioTab extends Tab {
     private final Pane overlay = new Pane();
     private final Label tituloSemana = new Label();
     private final Label saudacao = new Label();
-    private final ConfiguracaoService perfil;
+    private final ConfiguracaoService config;
     private final ObservableIntegerValue streakKaizen;
     // cards de resumo da lateral
     private final Label kaizenValor = new Label();
@@ -160,6 +161,15 @@ public class CalendarioTab extends Tab {
 
     private boolean rolouInicio;
 
+    // ---- janela visível da grade (Configurações → horário do calendário) ----
+    private int inicioMin = 8 * 60;
+    private int fimMin = 22 * 60;
+    /** Janela aberta temporariamente para mostrar tarefas fora do horário (-1 = sem expansão). */
+    private int expandidoInicio = -1, expandidoFim = -1;
+    private double horaPx = HORA_PX_MIN;
+    private final Pane rodape = new Pane();
+    private final Button voltarHorario = new Button();
+
     private final AnimationTimer autoScroll = new AnimationTimer() {
         @Override
         public void handle(long agora) {
@@ -171,7 +181,7 @@ public class CalendarioTab extends Tab {
      * @param aoComecar botão "▶ Começar" de um evento de estudo: inicia o foco nele direto
      */
     public CalendarioTab(LembreteService service, MateriaService materias, SessaoService sessoes,
-                         ObservableIntegerValue streakKaizen, ConfiguracaoService perfil, Toast toast,
+                         ObservableIntegerValue streakKaizen, ConfiguracaoService config, Toast toast,
                          Consumer<Lembrete> aoComecar) {
         super("Agenda");
         this.toast = toast;
@@ -180,7 +190,7 @@ public class CalendarioTab extends Tab {
         this.aoComecar = aoComecar;
         this.materias = materias;
         this.streakKaizen = streakKaizen;
-        this.perfil = perfil;
+        this.config = config;
         setClosable(false);
 
         // cabeçalho: saudação + semana (com navegação) à esquerda, legenda à direita
@@ -196,7 +206,13 @@ public class CalendarioTab extends Tab {
         hoje.setOnAction(e -> irPara(inicioDaSemana(LocalDate.now()), true));
         Button proxima = botaoNav(Feather.CHEVRON_RIGHT, "Próxima semana");
         proxima.setOnAction(e -> irPara(inicioSemana.plusWeeks(1), false));
-        HBox linhaSemana = new HBox(4, tituloSemana, anterior, hoje, proxima);
+        voltarHorario.getStyleClass().addAll("flat", "nav-hoje", "voltar-horario");
+        voltarHorario.setFocusTraversable(false);
+        voltarHorario.setTooltip(new Tooltip("Voltar ao horário das Configurações"));
+        voltarHorario.setOnAction(e -> recolherJanela());
+        voltarHorario.setVisible(false);
+        voltarHorario.setManaged(false);
+        HBox linhaSemana = new HBox(4, tituloSemana, anterior, hoje, proxima, voltarHorario);
         linhaSemana.setAlignment(Pos.CENTER_LEFT);
         VBox textos = new VBox(2, saudacao, linhaSemana);
         Region espacoBarra = new Region();
@@ -210,8 +226,6 @@ public class CalendarioTab extends Tab {
 
         // grade
         grade.getStyleClass().add("grade");
-        grade.setMinHeight(24 * HORA_PX);
-        grade.setPrefHeight(24 * HORA_PX);
         linhas.setMouseTransparent(true);
         camadaBlocos.setPickOnBounds(false);
         fantasma.getStyleClass().add("fantasma");
@@ -234,17 +248,28 @@ public class CalendarioTab extends Tab {
         scroll.getStyleClass().add("grade-scroll");
         VBox.setVgrow(scroll, Priority.ALWAYS);
         scroll.viewportBoundsProperty().addListener((o, a, vp) -> {
-            if (!rolouInicio && vp.getHeight() > 0) {
-                rolouInicio = true;
-                javafx.application.Platform.runLater(() -> scroll.setVvalue(vvaluePara(7 * HORA_PX)));
-            }
+            if (a != null && Math.abs(a.getHeight() - vp.getHeight()) < 0.5) return;
+            javafx.application.Platform.runLater(() -> {
+                if (!aplicarJanela()) return;
+                redesenhar();
+                posicionar(false, Set.of());
+                if (!rolouInicio && vp.getHeight() > 0) {
+                    rolouInicio = true;
+                    scroll.setVvalue(vvaluePara(yDe(agoraMin()) - 2 * horaPx));
+                }
+            });
         });
 
         cabecalho.getStyleClass().add("cabecalho-dias");
         cabecalho.setMinHeight(ALTURA_CABECALHO);
         cabecalho.setPrefHeight(ALTURA_CABECALHO);
 
-        VBox calendario = new VBox(cabecalho, scroll);
+        rodape.getStyleClass().add("rodape-dias");
+        rodape.setMinHeight(0);
+        rodape.setPrefHeight(0);
+        rodape.setVisible(false);
+
+        VBox calendario = new VBox(cabecalho, scroll, rodape);
         calendario.getStyleClass().add("calendario");
         HBox.setHgrow(calendario, Priority.ALWAYS);
 
@@ -264,6 +289,18 @@ public class CalendarioTab extends Tab {
         }));
         relogio.setCycleCount(Animation.INDEFINITE);
         relogio.play();
+
+        // mudanças nas Configurações (horário, fim de semana, meta, nome) refletem na hora
+        config.aoMudar(() -> {
+            expandidoInicio = expandidoFim = -1;
+            atualizarSaudacao();
+            blocos.clear();
+            camadaBlocos.getChildren().clear();
+            aplicarJanela();
+            redesenhar();
+            atualizar(false);
+        });
+        aplicarJanela();
 
         // mudanças feitas fora da Agenda (sessões de foco, conclusão, desfazer) aparecem na hora
         service.aoMudar(this::atualizarDeFora);
@@ -374,7 +411,7 @@ public class CalendarioTab extends Tab {
     private void atualizarSaudacao() {
         int h = LocalTime.now().getHour();
         String s = h < 12 ? "Bom dia" : h < 18 ? "Boa tarde" : "Boa noite";
-        String nome = perfil.nome();
+        String nome = config.nome();
         saudacao.setText(s + (nome.isEmpty() ? "" : ", " + nome) + " 👋");
     }
 
@@ -426,7 +463,7 @@ public class CalendarioTab extends Tab {
             if (!l.getDia().equals(hoje) || l.getTipo() == TipoTarefa.PROVA) continue;
             planejado += l.getDuracao();
         }
-        int meta = planejado > 0 ? planejado : META_FOCO_PADRAO;
+        int meta = planejado > 0 ? planejado : config.metaDiariaMinutos();
         int focado = sessoes.minutosDoDia(hoje);
         focoValor.setText(formatarDuracao(focado));
         focoMeta.setText("Meta: " + formatarDuracao(meta) + (planejado > 0 ? " planejadas hoje" : ""));
@@ -525,7 +562,11 @@ public class CalendarioTab extends Tab {
                 .collect(Collectors.groupingBy(Lembrete::getDia));
 
         for (var entrada : porDia.entrySet()) {
-            int idx = (int) ChronoUnit.DAYS.between(inicioSemana, entrada.getKey());
+            int idx = colDe(entrada.getKey());
+            if (idx < 0) { // sábado/domingo escondidos
+                entrada.getValue().forEach(e -> blocos.get(e.getId()).setVisible(false));
+                continue;
+            }
             List<Lembrete> evs = new ArrayList<>(entrada.getValue());
             evs.sort(Comparator.comparingInt(Lembrete::getInicioMin)
                     .thenComparing(Comparator.comparingInt(Lembrete::getDuracao).reversed()));
@@ -562,9 +603,13 @@ public class CalendarioTab extends Tab {
         for (Lembrete e : grupo) {
             Bloco b = blocos.get(e.getId());
             double x = xDoDia(idx) + 4 + colunaDe.get(e) * w;
-            double y = e.getInicioMin() / 60.0 * HORA_PX + 1;
-            int dur = Math.min(e.getDuracao(), DIA_MIN - e.getInicioMin());
-            double h = Math.max(dur / 60.0 * HORA_PX - 2, 14);
+            // só a parte que cai dentro da janela visível
+            int ini = Math.max(e.getInicioMin(), inicioMin);
+            int fim = Math.min(Math.min(e.getInicioMin() + e.getDuracao(), DIA_MIN), fimMin);
+            b.setVisible(fim > ini);
+            if (fim <= ini) continue;
+            double y = yDe(ini) + 1;
+            double h = Math.max((fim - ini) / 60.0 * horaPx - 2, 14);
             boolean novo = novos.contains(e.getId());
             boolean direto = !animar || novo || e.getId().equals(soltoAgora);
             moverBloco(b, x, y, w - (colunas > 1 ? 3 : 0), h, !direto);
@@ -598,26 +643,25 @@ public class CalendarioTab extends Tab {
         double cw = colW();
         if (cw <= 0) return;
         double largura = grade.getWidth();
-        double altura = 24 * HORA_PX;
-        LocalDate hoje = LocalDate.now();
-        int hojeIdx = (int) ChronoUnit.DAYS.between(inicioSemana, hoje);
+        double altura = alturaGrade();
+        int hojeIdx = colDe(LocalDate.now());
 
         linhas.getChildren().clear();
-        if (hojeIdx >= 0 && hojeIdx < 7) {
+        if (hojeIdx >= 0) {
             Region destaque = new Region();
             destaque.getStyleClass().add("coluna-hoje");
             destaque.setLayoutX(xDoDia(hojeIdx));
             destaque.setPrefSize(cw, altura);
             linhas.getChildren().add(destaque);
         }
-        for (int h = 0; h < 24; h++) {
-            double y = Math.round(h * HORA_PX) + 0.5;
+        for (int h = inicioMin / 60; h < fimMin / 60; h++) {
+            double y = Math.round(yDe(h * 60)) + 0.5;
             Line hora = new Line(GUTTER - 6, y, largura, y);
             hora.getStyleClass().add("linha-hora");
-            Line meia = new Line(GUTTER, y + HORA_PX / 2, largura, y + HORA_PX / 2);
+            Line meia = new Line(GUTTER, y + horaPx / 2, largura, y + horaPx / 2);
             meia.getStyleClass().add("linha-meia");
             linhas.getChildren().addAll(hora, meia);
-            if (h > 0) {
+            if (h > inicioMin / 60) {
                 Label rotulo = new Label(String.format("%02d:00", h));
                 rotulo.getStyleClass().add("rotulo-hora");
                 rotulo.setLayoutY(y - 9);
@@ -626,7 +670,7 @@ public class CalendarioTab extends Tab {
                 linhas.getChildren().add(rotulo);
             }
         }
-        for (int i = 0; i <= 7; i++) {
+        for (int i = 0; i <= nDias(); i++) {
             double x = Math.round(xDoDia(i)) + 0.5;
             Line dia = new Line(x, 0, x, altura);
             dia.getStyleClass().add("linha-dia");
@@ -647,15 +691,30 @@ public class CalendarioTab extends Tab {
             if (l.getTipo() == TipoTarefa.ESTUDO) estudo.merge(l.getDia(), l.getDuracao(), Integer::sum);
         }
 
-        cabecalho.getChildren().clear();
-        for (int i = 0; i <= 7; i++) {
-            double x = Math.round(xDoDia(i)) + 0.5;
-            Line separador = new Line(x, 0, x, ALTURA_CABECALHO);
-            separador.getStyleClass().add("linha-dia");
-            cabecalho.getChildren().add(separador);
+        // tarefas que ficam fora da janela visível, por coluna
+        int[] antes = new int[nDias()], depois = new int[nDias()];
+        int menorInicio = inicioMin, maiorFim = fimMin;
+        for (Lembrete l : service.daSemana(inicioSemana)) {
+            int c = colDe(l.getDia());
+            if (c < 0) continue;
+            int ini = l.getInicioMin(), fim = Math.min(ini + l.getDuracao(), DIA_MIN);
+            if (ini < inicioMin) { antes[c]++; menorInicio = Math.min(menorInicio, ini); }
+            if (fim > fimMin) { depois[c]++; maiorFim = Math.max(maiorFim, fim); }
         }
-        for (int i = 0; i < 7; i++) {
-            LocalDate d = inicioSemana.plusDays(i);
+        boolean temAntes = java.util.Arrays.stream(antes).anyMatch(n -> n > 0);
+        boolean temDepois = java.util.Arrays.stream(depois).anyMatch(n -> n > 0);
+        double alturaCab = ALTURA_CABECALHO + (temAntes ? 18 : 0);
+        cabecalho.setMinHeight(alturaCab);
+        cabecalho.setPrefHeight(alturaCab);
+        rodape.setVisible(temDepois);
+        rodape.setMinHeight(temDepois ? ALTURA_RODAPE : 0);
+        rodape.setPrefHeight(temDepois ? ALTURA_RODAPE : 0);
+        rodape.getChildren().clear();
+        int expandirPara = menorInicio, expandirAte = maiorFim;
+
+        cabecalho.getChildren().clear();
+        for (int i = 0; i < nDias(); i++) {
+            LocalDate d = diaDaCol(i);
             Label nome = new Label(d.getDayOfWeek().getDisplayName(TextStyle.SHORT, PT)
                     .replace(".", "").toUpperCase(PT));
             nome.getStyleClass().add("dia-nome");
@@ -691,17 +750,39 @@ public class CalendarioTab extends Tab {
             coluna.setLayoutY(14);
             coluna.setPrefWidth(cw);
             cabecalho.getChildren().add(coluna);
+
+            if (antes[i] > 0) {
+                Label m = marcador("↑ " + antes[i] + " antes das " + hhmm(inicioMin),
+                        antes[i] + (antes[i] == 1 ? " tarefa começa" : " tarefas começam") + " antes das "
+                                + hhmm(inicioMin) + ".\nClique para mostrar.",
+                        () -> expandirJanela(expandirPara, fimMin));
+                m.setLayoutX(xDoDia(i));
+                m.setLayoutY(ALTURA_CABECALHO - 4);
+                m.setPrefWidth(cw);
+                cabecalho.getChildren().add(m);
+            }
+            if (depois[i] > 0) {
+                Label m = marcador("↓ " + depois[i] + " depois das " + hhmm(fimMin),
+                        depois[i] + (depois[i] == 1 ? " tarefa passa" : " tarefas passam") + " das "
+                                + hhmm(fimMin) + ".\nClique para mostrar.",
+                        () -> expandirJanela(inicioMin, expandirAte));
+                m.setLayoutX(xDoDia(i));
+                m.setLayoutY(4);
+                m.setPrefWidth(cw);
+                rodape.getChildren().add(m);
+            }
         }
         tituloSemana.setText(formatarTitulo());
     }
 
     private void atualizarLinhaAgora() {
-        int idx = (int) ChronoUnit.DAYS.between(inicioSemana, LocalDate.now());
-        boolean visivel = idx >= 0 && idx < 7 && colW() > 0;
+        int idx = colDe(LocalDate.now());
+        double agora = LocalTime.now().toSecondOfDay() / 60.0;
+        boolean visivel = idx >= 0 && colW() > 0 && agora >= inicioMin && agora <= fimMin;
         linhaAgora.setVisible(visivel);
         pontoAgora.setVisible(visivel);
         if (!visivel) return;
-        double y = LocalTime.now().toSecondOfDay() / 3600.0 * HORA_PX;
+        double y = (agora - inicioMin) / 60.0 * horaPx;
         linhaAgora.setLayoutX(xDoDia(idx));
         linhaAgora.setLayoutY(y - 1);
         linhaAgora.setPrefSize(colW(), 2);
@@ -730,6 +811,10 @@ public class CalendarioTab extends Tab {
 
         animar(120, () -> {
             inicioSemana = novaSemana;
+            if (expandidoInicio >= 0) {
+                expandidoInicio = expandidoFim = -1;
+                aplicarJanela();
+            }
             blocos.clear();
             camadaBlocos.getChildren().clear();
             redesenhar();
@@ -746,7 +831,7 @@ public class CalendarioTab extends Tab {
     }
 
     private void rolarParaAgora() {
-        double y = LocalTime.now().toSecondOfDay() / 3600.0 * HORA_PX - 2 * HORA_PX;
+        double y = yDe(agoraMin()) - 2 * horaPx;
         animar(350, null, kv(scroll.vvalueProperty(), vvaluePara(y)));
     }
 
@@ -932,13 +1017,13 @@ public class CalendarioTab extends Tab {
             zona = Zona.GRADE;
             lateral.pseudoClassStateChanged(ALVO, false);
             int dur = arrastando.getDuracao();
-            morfarProxy(colW() - 8, dur / 60.0 * HORA_PX - 2);
+            morfarProxy(colW() - 8, Math.min(dur, fimMin - inicioMin) / 60.0 * horaPx - 2);
 
             Point2D g = grade.sceneToLocal(cenaX, cenaY);
-            int dia = limitar((int) Math.floor((g.getX() - GUTTER) / colW()), 0, 6);
+            int dia = limitar((int) Math.floor((g.getX() - GUTTER) / colW()), 0, nDias() - 1);
             double topo = g.getY() - offYAlvo;
-            int min = limitar(arredondar(topo / HORA_PX * 60), 0, DIA_MIN - Math.min(dur, DIA_MIN));
-            alvoDia = inicioSemana.plusDays(dia);
+            int min = limitar(arredondar(minDeY(topo)), inicioMin, Math.max(inicioMin, fimMin - dur));
+            alvoDia = diaDaCol(dia);
             alvoMin = min;
             proxy.mostrarHorario(LocalTime.of(min / 60, min % 60), dur);
             mostrarFantasma(dia, min, dur);
@@ -987,10 +1072,9 @@ public class CalendarioTab extends Tab {
             case GRADE -> {
                 LocalDate dia = alvoDia;
                 int min = alvoMin;
-                int idx = (int) ChronoUnit.DAYS.between(inicioSemana, dia);
-                Point2D destino = overlay.sceneToLocal(
-                        grade.localToScene(xDoDia(idx) + 4, min / 60.0 * HORA_PX + 1));
-                double h = Math.max(l.getDuracao() / 60.0 * HORA_PX - 2, 14);
+                int idx = colDe(dia);
+                Point2D destino = overlay.sceneToLocal(grade.localToScene(xDoDia(idx) + 4, yDe(min) + 1));
+                double h = Math.max(Math.min(l.getDuracao(), fimMin - min) / 60.0 * horaPx - 2, 14);
                 LocalDateTime antes = l.isAgendado() ? l.getInicioDataHora() : null;
                 animar(180, () -> {
                     l.agendar(dia, LocalTime.of(min / 60, min % 60));
@@ -1058,9 +1142,9 @@ public class CalendarioTab extends Tab {
 
     private void mostrarFantasma(int dia, int min, int dur) {
         double x = xDoDia(dia) + 4;
-        double y = min / 60.0 * HORA_PX + 1;
+        double y = yDe(min) + 1;
         double w = colW() - 8;
-        double h = Math.max(dur / 60.0 * HORA_PX - 2, 14);
+        double h = Math.max(Math.min(dur, fimMin - min) / 60.0 * horaPx - 2, 14);
         if (!fantasmaAtivo) {
             fantasmaAtivo = true;
             if (fantasmaAnim != null) fantasmaAnim.stop();
@@ -1104,11 +1188,11 @@ public class CalendarioTab extends Tab {
     private void cliqueNaGrade(MouseEvent e) {
         if (e.getButton() != MouseButton.PRIMARY || !e.isStillSincePress()) return;
         if (e.getX() < GUTTER || colW() <= 0) return;
-        int dia = limitar((int) Math.floor((e.getX() - GUTTER) / colW()), 0, 6);
-        int min = limitar((int) Math.floor(e.getY() / HORA_PX * 2) * 30, 0, DIA_MIN - 60);
+        int dia = limitar((int) Math.floor((e.getX() - GUTTER) / colW()), 0, nDias() - 1);
+        int min = limitar((int) Math.floor(minDeY(e.getY()) / 30) * 30, inicioMin, Math.max(inicioMin, fimMin - 60));
         mostrarFantasma(dia, min, 60);
 
-        LocalDate d = inicioSemana.plusDays(dia);
+        LocalDate d = diaDaCol(dia);
         LocalTime t = LocalTime.of(min / 60, min % 60);
         abrirCriador(d.atTime(t));
     }
@@ -1139,7 +1223,12 @@ public class CalendarioTab extends Tab {
 
     /** Vai até a semana do evento, rola até o horário e faz um pulso no bloco. */
     private void focarEvento(Lembrete l) {
-        double y = l.getInicioMin() / 60.0 * HORA_PX - 1.5 * HORA_PX;
+        // evento fora do horário visível: abre a janela até ele (temporário)
+        int fimEv = Math.min(l.getInicioMin() + l.getDuracao(), DIA_MIN);
+        if (l.getInicioMin() < inicioMin || fimEv > fimMin) {
+            expandirJanela(Math.min(inicioMin, l.getInicioMin()), Math.max(fimMin, fimEv));
+        }
+        double y = yDe(l.getInicioMin()) - 1.5 * horaPx;
         animar(350, null, kv(scroll.vvalueProperty(), vvaluePara(y)));
         LocalDate semana = inicioDaSemana(l.getDia());
         if (semana.equals(inicioSemana)) {
@@ -1286,10 +1375,12 @@ public class CalendarioTab extends Tab {
             alca.setOnMouseDragged(e -> {
                 if (e.getButton() != MouseButton.PRIMARY) return;
                 int inicio = l.getInicioMin();
-                double maxH = (DIA_MIN - inicio) / 60.0 * HORA_PX - 2;
-                double h = limitarD(iniH + e.getSceneY() - iniY, HORA_PX / 4 - 2, maxH);
+                int topoMin = Math.max(inicio, inicioMin); // início visível (pode estar cortado)
+                double maxH = Math.max(fimMin - topoMin, SNAP) / 60.0 * horaPx - 2;
+                double h = limitarD(iniH + e.getSceneY() - iniY, horaPx / 4 - 2, maxH);
                 setPrefHeight(h);
-                durTemp = limitar(arredondar((h + 2) / HORA_PX * 60), SNAP, DIA_MIN - inicio);
+                int fimNovo = topoMin + arredondar((h + 2) / horaPx * 60);
+                durTemp = limitar(fimNovo - inicio, SNAP, DIA_MIN - inicio);
                 mostrarHorario(l.getInicio(), durTemp);
                 e.consume();
             });
@@ -1387,7 +1478,96 @@ public class CalendarioTab extends Tab {
     // =====================================================================
 
     private double colW() {
-        return Math.max(0, (grade.getWidth() - GUTTER) / 7);
+        return Math.max(0, (grade.getWidth() - GUTTER) / nDias());
+    }
+
+    /** 5 colunas (seg–sex) quando o fim de semana está escondido, senão 7 (dom–sáb). */
+    private int nDias() {
+        return config.esconderFimDeSemana() ? 5 : 7;
+    }
+
+    /** Coluna do dia na semana mostrada, ou -1 se ele não aparece. */
+    private int colDe(LocalDate d) {
+        int c = (int) ChronoUnit.DAYS.between(inicioSemana, d) - (config.esconderFimDeSemana() ? 1 : 0);
+        return c >= 0 && c < nDias() ? c : -1;
+    }
+
+    private LocalDate diaDaCol(int c) {
+        return inicioSemana.plusDays(c + (config.esconderFimDeSemana() ? 1 : 0));
+    }
+
+    /** Minuto do dia → y na grade (a grade começa em {@code inicioMin}). */
+    private double yDe(double minuto) {
+        return (minuto - inicioMin) / 60.0 * horaPx;
+    }
+
+    private double minDeY(double y) {
+        return y / horaPx * 60 + inicioMin;
+    }
+
+    private double alturaGrade() {
+        return (fimMin - inicioMin) / 60.0 * horaPx;
+    }
+
+    private static int agoraMin() {
+        return LocalTime.now().toSecondOfDay() / 60;
+    }
+
+    private static String hhmm(int min) {
+        return min >= DIA_MIN ? "24:00" : String.format("%02d:%02d", min / 60, min % 60);
+    }
+
+    /**
+     * Recalcula a janela visível (Configurações + expansão temporária) e a altura de cada hora,
+     * esticando a grade para preencher a área disponível.
+     *
+     * @return true se algo mudou
+     */
+    private boolean aplicarJanela() {
+        int ini = config.horaInicio() * 60, fim = config.horaFim() * 60;
+        if (expandidoInicio >= 0) {
+            ini = Math.min(ini, expandidoInicio);
+            fim = Math.max(fim, expandidoFim);
+        }
+        double vp = scroll.getViewportBounds() == null ? 0 : scroll.getViewportBounds().getHeight();
+        double px = Math.max(HORA_PX_MIN, Math.floor(vp / ((fim - ini) / 60.0) * 100) / 100);
+        boolean mudou = ini != inicioMin || fim != fimMin || Math.abs(px - horaPx) > 0.01;
+        inicioMin = ini;
+        fimMin = fim;
+        horaPx = px;
+        grade.setMinHeight(alturaGrade());
+        grade.setPrefHeight(alturaGrade());
+        boolean expandido = expandidoInicio >= 0;
+        voltarHorario.setText("Mostrando " + hhmm(inicioMin) + "–" + hhmm(fimMin) + "  ·  voltar");
+        voltarHorario.setVisible(expandido);
+        voltarHorario.setManaged(expandido);
+        return mudou;
+    }
+
+    /** Abre a grade temporariamente (até trocar de semana ou clicar em "voltar"). */
+    private void expandirJanela(int ini, int fim) {
+        expandidoInicio = Math.max(0, ini / 60 * 60);
+        expandidoFim = Math.min(DIA_MIN, (fim + 59) / 60 * 60);
+        aplicarJanela();
+        redesenhar();
+        posicionar(false, Set.of());
+    }
+
+    private void recolherJanela() {
+        expandidoInicio = expandidoFim = -1;
+        aplicarJanela();
+        redesenhar();
+        posicionar(false, Set.of());
+    }
+
+    private static Label marcador(String texto, String dica, Runnable aoClicar) {
+        Label m = new Label(texto);
+        m.getStyleClass().add("marcador-fora");
+        m.setAlignment(Pos.CENTER);
+        m.setTextOverrun(OverrunStyle.ELLIPSIS);
+        m.setTooltip(new Tooltip(dica));
+        m.setOnMouseClicked(e -> aoClicar.run());
+        return m;
     }
 
     private double xDoDia(int i) {
@@ -1432,7 +1612,7 @@ public class CalendarioTab extends Tab {
 
     /** Clique na saudação: pergunta como a pessoa quer ser chamada. */
     private void editarNome() {
-        javafx.scene.control.TextInputDialog d = new javafx.scene.control.TextInputDialog(perfil.nome());
+        javafx.scene.control.TextInputDialog d = new javafx.scene.control.TextInputDialog(config.nome());
         d.initOwner(janela());
         d.setTitle("Seu nome");
         d.setHeaderText("Como você quer ser chamado?");
@@ -1440,7 +1620,7 @@ public class CalendarioTab extends Tab {
         d.getDialogPane().getStylesheets().add(
                 CalendarioTab.class.getResource("/com/apptarefas/styles.css").toExternalForm());
         d.showAndWait().ifPresent(n -> {
-            perfil.definirNome(n);
+            config.definirNome(n);
             atualizarSaudacao();
         });
     }

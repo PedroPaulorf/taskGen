@@ -345,6 +345,22 @@
 }
 
 .coluna-hoje { -fx-background-color: rgba(124, 92, 255, 0.04); }
+
+/* tarefas fora do horário visível ("↑ 1 tarefa antes das 08:00") */
+.rodape-dias {
+    -fx-border-color: -borda transparent transparent transparent;
+}
+
+.marcador-fora {
+    -fx-font-size: 11px;
+    -fx-text-fill: -texto-2;
+    -fx-cursor: hand;
+    -fx-padding: 0 6;
+}
+
+.marcador-fora:hover { -fx-text-fill: -texto; }
+
+.voltar-horario { -fx-text-fill: -color-accent-fg; }
 .linha-agora { -fx-background-color: -cor-prova; }
 .ponto-agora { -fx-fill: -cor-prova; }
 
