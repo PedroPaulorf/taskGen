@@ -120,7 +120,7 @@ public class CalendarioTab extends Tab {
     private final Circle pontoAgora = new Circle(5);
     private final Pane cabecalho = new Pane();
     private final ScrollPane scroll = new ScrollPane(grade);
-    private final VBox lateral = new VBox(12);
+    private final VBox lateral = new VBox(16);
     private final VBox listaChips = new VBox(8);
     private final Pane overlay = new Pane();
     private final Label tituloSemana = new Label();
@@ -275,9 +275,9 @@ public class CalendarioTab extends Tab {
 
         criarLateral();
 
-        HBox corpo = new HBox(20, lateral, calendario);
+        HBox corpo = new HBox(24, lateral, calendario);
         VBox.setVgrow(corpo, Priority.ALWAYS);
-        VBox conteudo = new VBox(20, barra, corpo);
+        VBox conteudo = new VBox(24, barra, corpo);
         conteudo.getStyleClass().add("conteudo");
 
         overlay.setMouseTransparent(true);
@@ -327,7 +327,6 @@ public class CalendarioTab extends Tab {
         streakKaizen.addListener(o -> textoKaizen.run());
         textoKaizen.run();
         HBox kaizen = linhaInfo(kaizenRotulo, kaizenValor);
-        kaizen.getStyleClass().add("info-card");
 
         // Foco hoje
         Label focoRotulo = new Label("⏱  Foco hoje");
@@ -341,15 +340,14 @@ public class CalendarioTab extends Tab {
         focoPreenchido.setMaxWidth(Region.USE_PREF_SIZE);
         focoPreenchido.prefWidthProperty().bind(focoTrilha.widthProperty().multiply(focoFracao));
         focoMeta.getStyleClass().add("info-meta");
-        VBox foco = new VBox(10, linhaInfo(focoRotulo, focoValor), focoTrilha, focoMeta);
-        foco.getStyleClass().add("info-card");
+        VBox foco = new VBox(8, linhaInfo(focoRotulo, focoValor), focoTrilha, focoMeta);
         Tooltip.install(foco, new Tooltip("Minutos das sessões de foco de hoje (Timer)"));
 
         // Próxima prova
         provaTitulo.getStyleClass().add("info-rotulo");
         provaFalta.getStyleClass().add("texto-alerta");
         VBox prova = new VBox(4, provaTitulo, provaFalta);
-        prova.getStyleClass().addAll("info-card", "card-prova");
+        prova.getStyleClass().add("card-prova");
         prova.setOnMouseClicked(e -> {
             if (proximaProva != null) focarEvento(proximaProva);
         });
@@ -372,11 +370,13 @@ public class CalendarioTab extends Tab {
         sp.getStyleClass().add("lateral-scroll");
         VBox.setVgrow(sp, Priority.ALWAYS);
 
-        VBox tarefas = new VBox(14, cabecalhoTarefas, sp);
+        VBox tarefas = new VBox(16, cabecalhoTarefas, sp);
         tarefas.getStyleClass().addAll("info-card", "tarefas-card");
         VBox.setVgrow(tarefas, Priority.ALWAYS);
 
-        lateral.getChildren().addAll(kaizen, foco, prova, tarefas);
+        VBox resumo = new VBox(24, kaizen, foco, prova);
+        resumo.getStyleClass().add("info-card");
+        lateral.getChildren().addAll(resumo, tarefas);
         lateral.getStyleClass().add("lateral");
         lateral.setMinWidth(280);
         lateral.setPrefWidth(280);
@@ -656,11 +656,9 @@ public class CalendarioTab extends Tab {
         }
         for (int h = inicioMin / 60; h < fimMin / 60; h++) {
             double y = Math.round(yDe(h * 60)) + 0.5;
-            Line hora = new Line(GUTTER - 6, y, largura, y);
+            Line hora = new Line(GUTTER, y, largura, y);
             hora.getStyleClass().add("linha-hora");
-            Line meia = new Line(GUTTER, y + horaPx / 2, largura, y + horaPx / 2);
-            meia.getStyleClass().add("linha-meia");
-            linhas.getChildren().addAll(hora, meia);
+            linhas.getChildren().add(hora);
             if (h > inicioMin / 60) {
                 Label rotulo = new Label(String.format("%02d:00", h));
                 rotulo.getStyleClass().add("rotulo-hora");
@@ -670,13 +668,6 @@ public class CalendarioTab extends Tab {
                 linhas.getChildren().add(rotulo);
             }
         }
-        for (int i = 0; i <= nDias(); i++) {
-            double x = Math.round(xDoDia(i)) + 0.5;
-            Line dia = new Line(x, 0, x, altura);
-            dia.getStyleClass().add("linha-dia");
-            linhas.getChildren().add(dia);
-        }
-
         desenharCabecalho();
         atualizarLinhaAgora();
     }
@@ -762,7 +753,7 @@ public class CalendarioTab extends Tab {
                 cabecalho.getChildren().add(m);
             }
             if (depois[i] > 0) {
-                Label m = marcador("↓ " + depois[i] + " depois das " + hhmm(fimMin),
+                Label m = marcador("↓ " + depois[i] + " após as " + hhmm(fimMin),
                         depois[i] + (depois[i] == 1 ? " tarefa passa" : " tarefas passam") + " das "
                                 + hhmm(fimMin) + ".\nClique para mostrar.",
                         () -> expandirJanela(inicioMin, expandirAte));
@@ -1348,8 +1339,8 @@ public class CalendarioTab extends Tab {
                 Rectangle clip = new Rectangle();
                 clip.widthProperty().bind(widthProperty());
                 clip.heightProperty().bind(heightProperty());
-                clip.setArcWidth(20);
-                clip.setArcHeight(20);
+                clip.setArcWidth(12);
+                clip.setArcHeight(12);
                 setClip(clip);
                 configurarAlca();
             }
@@ -1412,10 +1403,11 @@ public class CalendarioTab extends Tab {
                 case ESTUDO -> "tipo-estudo";
                 default -> "tipo-lembrete";
             });
-            String fundo = Cores.corDe(l);
-            setStyle("-fx-background-color: " + fundo + ";");
-            getStyleClass().remove("texto-escuro");
-            if (Cores.pedeTextoEscuro(fundo)) getStyleClass().add("texto-escuro");
+            // estilo Google Agenda / Notion: barra de 3px na cor cheia + fundo com 20% da cor
+            String cor = Cores.corDe(l);
+            setStyle("-fx-background-color: " + cor + ", #161925, " + Cores.comOpacidade(cor, 0.2) + ";"
+                    + "-fx-background-insets: 0, 0 0 0 3, 0 0 0 3;"
+                    + "-fx-background-radius: 6, 0 6 6 0, 0 6 6 0;");
             icone.setText(l.getTecnica() != null ? l.getTecnica().getEmoji() : "");
             prep.setText("");
             if (l.getTipo().geraPreparacao()) {

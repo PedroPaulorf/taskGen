@@ -78,4 +78,11 @@ class CoresTest {
         assertNull(l.getCor());
         assertEquals("#FF5C7A", Cores.corDe(l));
     }
+
+    @Test
+    void corComOpacidade() {
+        assertEquals("rgba(124, 92, 255, 0.2)", Cores.comOpacidade("#7C5CFF", 0.2));
+        assertEquals("rgba(255, 255, 255, 1)", Cores.comOpacidade("#ffffff", 3));
+        assertEquals("rgba(107, 118, 144, 0.2)", Cores.comOpacidade("xyz", 0.2));
+    }
 }

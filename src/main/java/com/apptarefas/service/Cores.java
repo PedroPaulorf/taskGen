@@ -61,6 +61,17 @@ public final class Cores {
     }
 
     /** Luminância relativa (WCAG), de 0 (preto) a 1 (branco). */
+    /** "#7C5CFF", 0.2 → "rgba(124, 92, 255, 0.2)" (para o fundo suave dos blocos). Hex inválido vira cinza. */
+    public static String comOpacidade(String hex, double alfa) {
+        String h = normalizar(hex);
+        if (h == null) h = "#6B7690";
+        int r = Integer.parseInt(h.substring(1, 3), 16);
+        int g = Integer.parseInt(h.substring(3, 5), 16);
+        int b = Integer.parseInt(h.substring(5, 7), 16);
+        double a = Math.max(0, Math.min(1, alfa));
+        return "rgba(" + r + ", " + g + ", " + b + ", " + (a == Math.rint(a) ? String.valueOf((int) a) : String.valueOf(a)) + ")";
+    }
+
     static double luminancia(String hex) {
         int rgb = Integer.parseInt(hex.substring(1), 16);
         return 0.2126 * canal((rgb >> 16) & 0xFF) + 0.7152 * canal((rgb >> 8) & 0xFF) + 0.0722 * canal(rgb & 0xFF);
