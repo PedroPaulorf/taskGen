@@ -40,7 +40,13 @@ O Java já vem dentro do pacote. Se o Windows mostrar "O Windows protegeu o comp
 - Ao concluir, a tarefa é riscada no calendário e aparece um aviso com **Desfazer** (ou **Ctrl+Z**) e a próxima sugestão.
 - "Foco hoje", o streak do Kaizen e as barrinhas de cada dia se atualizam na hora.
 
-**Dica:** clique na saudação ("Boa noite 👋") para dizer como quer ser chamado.
+**5. Acompanhe no Perfil**
+- Clique no **avatar** com sua inicial (canto superior direito).
+- Veja horas focadas, média por dia, tarefas concluídas, sua sequência de dias e um gráfico dos últimos 14 dias com a linha da meta.
+- No histórico de **Tarefas concluídas** dá para filtrar por matéria, buscar e **Reabrir** uma tarefa.
+- Em **Configurações**: seu nome, o horário do calendário (ex.: 08:00–22:00), a meta diária de foco e esconder sábado e domingo. Tudo reflete na hora na Agenda.
+
+**Dica:** clique na saudação ("Boa noite 👋") ou no lápis do Perfil para dizer como quer ser chamado.
 
 ### Atalhos
 
@@ -58,14 +64,20 @@ O Java já vem dentro do pacote. Se o Windows mostrar "O Windows protegeu o comp
   - Média → hoje, se couber;
   - Baixa → o dia mais vazio da semana.
 - **Calendário semanal** com arrastar e soltar fluido, prévia do encaixe, redimensionamento, rolagem automática, linha da hora atual e cores por tipo (Prova, Apresentação, Estudo, Lembrete).
-- **Cor personalizada:** escolha uma de 8 cores (ou o padrão do tipo) no Criador rápido, na edição ou no botão direito do bloco → *Cor*. O texto fica escuro automaticamente em cores claras.
+  - mostra só o horário escolhido nas Configurações (padrão 08:00–22:00) e estica as horas para caber na tela;
+  - tarefas fora desse horário não somem: um marcador discreto ("↑ 1 antes das 08:00") no topo ou no rodapé da coluna abre a grade temporariamente;
+  - opção de esconder sábado e domingo (5 colunas);
+  - o agendador e o Criador rápido sugerem horários dentro desse intervalo.
+- **Visual limpo:** só linhas de hora cheia, cards sem borda, blocos com fundo suave na cor da tarefa e uma barra lateral na cor cheia.
+- **Cor personalizada:** escolha uma de 8 cores (ou o padrão do tipo) no Criador rápido, na edição ou no botão direito do bloco → *Cor*. O bloco usa a cor num fundo suave com uma barra lateral na cor cheia.
 - **Menu do botão direito** em blocos e tarefas da lista: Concluir/Reabrir, Cor, Editar, Excluir.
 - **Preparação automática:** ao criar uma Prova, Apresentação ou Trabalho, o app cria as sessões de estudo antes do evento (1–3 sessões, 25 min a 1h30, começando 1–3 dias antes), em dias diferentes e sem sobrepor nada, com prévia ("Vou criar 2 sessões de estudo: Qua 14:00 e Qui 09:00").
   - o evento mostra "📚 1/2 preparações" e, ao concluir todas, "✅ Preparado";
   - as sessões mostram "🔗 evento" — clique para ir até ele;
   - mover o evento oferece reagendar as sessões; excluir pergunta se elas vão junto;
   - no diálogo do evento: lista das preparações e "+ Adicionar preparação".
-- **Painel lateral:** streak do Kaizen, minutos de foco hoje com barra de meta, próxima prova ("faltam 3 dias") e lista de tarefas.
+- **Painel lateral:** streak do Kaizen, minutos de foco hoje com barra de meta (meta diária configurável), próxima prova ("faltam 3 dias") e lista de tarefas.
+- **Perfil:** avatar, "Estudando desde…", cards de horas totais, média/dia, concluídas e sequência; técnica favorita, matéria mais estudada, melhor dia da semana e horário de mais foco; gráfico dos últimos 14 dias; histórico de concluídas agrupado por dia (Hoje, Ontem, data) com filtro, busca, "Reabrir" e "Carregar mais".
 - **Sugestão de tarefa por técnica**, com pontuação:
   - prioridade, data e provas próximas da mesma matéria;
   - tarefas em andamento;
@@ -90,7 +102,7 @@ cd TaskGen
 mvn javafx:run
 ```
 
-- Testes: `mvn test` (112 testes JUnit).
+- Testes: `mvn test` (131 testes JUnit).
 - **Modo de teste do timer** (25 min passam em 10 s):
   - Git Bash, Linux ou macOS: `TASKGEN_DEV=1 mvn javafx:run`
   - PowerShell: `$env:TASKGEN_DEV=1; mvn javafx:run`
@@ -117,7 +129,7 @@ Tudo fica no seu computador, em `~/.taskgen/` (no Windows, `%USERPROFILE%\.taskg
 | `materias.json` | matérias cadastradas |
 | `sessoes.json` | sessões de foco |
 | `progresso.json` | resumo: streak do Kaizen e minutos por dia |
-| `config.json` | seu nome na saudação, som ligado e volume |
+| `config.json` | nome, horário do calendário, meta diária, esconder fim de semana, som ligado e volume |
 
 - Salva na hora a cada mudança, com gravação atômica (o JSON nunca fica pela metade).
 - Se um arquivo estiver corrompido, o app abre com a lista vazia e guarda uma cópia como `nome.json.corrompido-<data>`.
@@ -134,12 +146,14 @@ src/main/java/com/apptarefas/
 │   ├── LembreteService        # tarefas, concluir/desfazer, cor, vínculo com preparações
 │   ├── PreparacaoService      # planeja as sessões de estudo antes de um evento
 │   ├── Cores                  # paleta e contraste do texto
-│   ├── SchedulerService       # próximo horário livre
+│   ├── SchedulerService       # próximo horário livre (dentro do horário do calendário)
+│   ├── EstatisticasService    # números do Perfil (horas, médias, sequências, histórico)
+│   ├── ConfiguracaoService    # config.json: nome, horário, meta, fim de semana
 │   ├── SugestaoService        # pontuação das tarefas por técnica
 │   ├── SessaoService          # sessões, minutos do dia, streak do Kaizen
 │   ├── TimerService           # relógio das técnicas, avisa o fim de cada bloco
-│   └── MateriaService, PerfilService, SomService
-└── view/                      # telas: CalendarioTab, TimerTab, TecnicasTab, modais, FluxoFoco
+│   └── MateriaService, SomService
+└── view/                      # telas: CalendarioTab, TimerTab, TecnicasTab, PerfilTab, modais, FluxoFoco
 ```
 
 ## Transparência
