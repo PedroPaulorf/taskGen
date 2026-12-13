@@ -17,7 +17,7 @@ import java.util.Set;
  * Planeja as sessões de estudo que preparam um evento (prova, apresentação, entrega).
  * <ul>
  *   <li>Uma sessão por dia, espalhadas entre (evento − diasAntes) e a véspera.</li>
- *   <li>Horários livres pelo {@link SchedulerService} (07:00–22:00, sem sobrepor nada).</li>
+ *   <li>Horários livres pelo {@link SchedulerService} (dentro do horário do calendário, sem sobrepor nada).</li>
  *   <li>Nunca no passado nem depois do início do evento.</li>
  *   <li>Se não couber tudo em dias diferentes, usa o próprio dia do evento (antes dele) e depois
  *       repete dias; o que mesmo assim não couber fica de fora (quem chama avisa quantas).</li>
@@ -27,7 +27,6 @@ public class PreparacaoService {
 
     public static final String PREFIXO = "📚 Preparar: ";
 
-    private final SchedulerService scheduler = new SchedulerService();
 
     /** Sessões novas (ainda não salvas), em ordem cronológica. Pode devolver menos que {@code sessoes}. */
     public List<Lembrete> planejar(Lembrete evento, int sessoes, int duracaoMin, int diasAntes,
@@ -133,7 +132,7 @@ public class PreparacaoService {
 
     private Optional<LocalDateTime> encaixar(LocalDate dia, int dur, List<Lembrete> ocupados,
                                              LocalDateTime de, LocalDateTime limite) {
-        return scheduler.primeiroLivreNoDia(dia, dur, ocupados, de, limite);
+        return new SchedulerService().primeiroLivreNoDia(dia, dur, ocupados, de, limite);
     }
 
     private static void registrar(List<LocalDateTime> resultado, int i, LocalDateTime h, int dur,

@@ -16,7 +16,8 @@ import java.util.Optional;
 /**
  * Encontra um horário livre para uma tarefa nova.
  * <ul>
- *   <li>Só entre 07:00 e 22:00, em passos de 15 min, a partir de agora, sem sobrepor eventos.</li>
+ *   <li>Só dentro da janela do calendário (padrão 07:00–22:00; o app usa o horário das
+ *       Configurações), em passos de 15 min, a partir de agora, sem sobrepor eventos.</li>
  *   <li>Alta: primeiro horário livre possível. Média: hoje se houver espaço, senão a partir de amanhã.
  *       Baixa: dentre os próximos 7 dias, o dia com menos eventos.</li>
  *   <li>Estudo com Prova da mesma matéria no futuro: tenta encaixar antes da prova.</li>
@@ -27,6 +28,28 @@ public class SchedulerService {
     public static final LocalTime ABERTURA = LocalTime.of(7, 0);
     public static final LocalTime FECHAMENTO = LocalTime.of(22, 0);
     public static final int PASSO = 15;
+
+    /** Janela usada por quem cria o serviço sem dizer qual (o app ajusta pelas Configurações). */
+    private static volatile LocalTime[] janelaPadrao = {ABERTURA, FECHAMENTO};
+
+    private final LocalTime abertura;
+    private final LocalTime fechamento;
+
+    public SchedulerService() {
+        this(janelaPadrao[0], janelaPadrao[1]);
+    }
+
+    /** @param fechamento {@code LocalTime.MAX} (ou 23:59) para ir até o fim do dia */
+    public SchedulerService(LocalTime abertura, LocalTime fechamento) {
+        this.abertura = abertura;
+        this.fechamento = fechamento;
+    }
+
+    /** Horas cheias do calendário (fim 24 = meia-noite). Afeta os serviços criados depois. */
+    public static void definirJanelaPadrao(int horaInicio, int horaFim) {
+        janelaPadrao = new LocalTime[]{LocalTime.of(horaInicio, 0),
+                horaFim >= 24 ? LocalTime.of(23, 59) : LocalTime.of(horaFim, 0)};
+    }
     static final int DIAS_BUSCA = 60;
     static final int DIAS_BAIXA = 7;
 
@@ -104,9 +127,9 @@ public class SchedulerService {
 
     Optional<LocalDateTime> primeiroLivreNoDia(LocalDate dia, int dur, List<Lembrete> ev,
                                                LocalDateTime de, LocalDateTime limite) {
-        LocalDateTime t = dia.atTime(ABERTURA);
+        LocalDateTime t = dia.atTime(abertura);
         if (t.isBefore(de)) t = de;
-        LocalDateTime fimDoDia = dia.atTime(FECHAMENTO);
+        LocalDateTime fimDoDia = dia.atTime(fechamento);
         List<Lembrete> doDia = ev.stream()
                 .filter(l -> l.getDia().equals(dia))
                 .sorted(Comparator.comparing(Lembrete::getInicioDataHora))

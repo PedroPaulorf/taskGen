@@ -4,7 +4,8 @@ import atlantafx.base.theme.PrimerDark;
 import com.apptarefas.persistencia.Armazenamento;
 import com.apptarefas.service.LembreteService;
 import com.apptarefas.service.MateriaService;
-import com.apptarefas.service.PerfilService;
+import com.apptarefas.service.ConfiguracaoService;
+import com.apptarefas.service.SchedulerService;
 import com.apptarefas.service.SessaoService;
 import com.apptarefas.service.SomService;
 import com.apptarefas.service.TimerService;
@@ -52,6 +53,10 @@ public class App extends Application {
 
         // ---- dados (~/.taskgen) ----
         Armazenamento.migrarArquivosAntigos();
+        ConfiguracaoService config = new ConfiguracaoService();
+        Runnable janela = () -> SchedulerService.definirJanelaPadrao(config.horaInicio(), config.horaFim());
+        janela.run();
+        config.aoMudar(janela);
         LembreteService lembretes = new LembreteService();
         MateriaService materias = new MateriaService();
         SessaoService sessoes = new SessaoService(lembretes);
@@ -68,7 +73,7 @@ public class App extends Application {
         fluxo = new FluxoFoco(stage, timerService, lembretes, materias, sessoes, som, toast,
                 () -> pTimer[0].setSelected(true));
 
-        CalendarioTab agenda = new CalendarioTab(lembretes, materias, sessoes, streak, new PerfilService(),
+        CalendarioTab agenda = new CalendarioTab(lembretes, materias, sessoes, streak, config,
                 toast, fluxo::comecarDireto);
         TimerTab timer = new TimerTab(timerService, sessoes, som, fluxo::escolherNoTimer);
         TecnicasTab tecnicas = new TecnicasTab(timerService.tecnicaProperty(), streak, sessoes, fluxo::usarTecnica);

@@ -1,25 +1,24 @@
 package com.apptarefas.service;
 
 import com.apptarefas.persistencia.ArquivoJson;
-import com.apptarefas.persistencia.Armazenamento;
-import com.apptarefas.service.PerfilService.Config;
+import com.apptarefas.model.Configuracao;
 
 /** Preferências do alerta sonoro do timer (ligado/desligado e volume), salvas em ~/.taskgen/config.json. */
 public class SomService {
 
     public static final double VOLUME_PADRAO = 0.7;
 
-    private final ArquivoJson<Config> arquivo;
+    private final ArquivoJson<Configuracao> arquivo;
     private boolean ligado;
     private double volume;
 
     public SomService() {
-        this(new ArquivoJson<>(Armazenamento.arquivo("config.json"), Config.class, Config::new));
+        this(ConfiguracaoService.arquivoPadrao());
     }
 
-    public SomService(ArquivoJson<Config> arquivo) {
+    public SomService(ArquivoJson<Configuracao> arquivo) {
         this.arquivo = arquivo;
-        Config c = arquivo.ler();
+        Configuracao c = arquivo.ler();
         this.ligado = c.somLigado == null || c.somLigado;
         this.volume = c.volume == null ? VOLUME_PADRAO : limitar(c.volume);
     }
@@ -45,7 +44,7 @@ public class SomService {
     }
 
     private void gravar() {
-        Config c = arquivo.ler(); // relê para não apagar o nome salvo pelo PerfilService
+        Configuracao c = arquivo.ler(); // relê para não apagar o que o ConfiguracaoService salvou
         c.somLigado = ligado;
         c.volume = volume;
         arquivo.escrever(c);

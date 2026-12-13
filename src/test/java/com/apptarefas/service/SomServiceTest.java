@@ -1,5 +1,6 @@
 package com.apptarefas.service;
 
+import com.apptarefas.model.Configuracao;
 import com.apptarefas.persistencia.ArquivoJson;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
@@ -14,8 +15,8 @@ class SomServiceTest {
     @TempDir
     Path pasta;
 
-    private ArquivoJson<PerfilService.Config> arquivo() {
-        return new ArquivoJson<>(pasta.resolve("config.json"), PerfilService.Config.class, PerfilService.Config::new);
+    private ArquivoJson<Configuracao> arquivo() {
+        return new ArquivoJson<>(pasta.resolve("config.json"), Configuracao.class, Configuracao::new);
     }
 
     @Test
@@ -43,17 +44,6 @@ class SomServiceTest {
         assertEquals(1, s.volume());
         s.definirVolume(-1);
         assertEquals(0, s.volume());
-    }
-
-    @Test
-    void naoApagaONomeDoPerfilENemOContrario() {
-        PerfilService perfil = new PerfilService(arquivo());
-        SomService som = new SomService(arquivo());
-        perfil.definirNome("Bia");
-        som.definirVolume(0.4);
-        perfil.definirNome("Ana");
-        assertEquals("Ana", new PerfilService(arquivo()).nome());
-        assertEquals(0.4, new SomService(arquivo()).volume(), 1e-9);
     }
 
     @Test

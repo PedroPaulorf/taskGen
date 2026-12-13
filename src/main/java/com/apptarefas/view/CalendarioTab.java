@@ -11,7 +11,7 @@ import org.kordamp.ikonli.javafx.FontIcon;
 import com.apptarefas.service.Cores;
 import com.apptarefas.service.LembreteService;
 import com.apptarefas.service.MateriaService;
-import com.apptarefas.service.PerfilService;
+import com.apptarefas.service.ConfiguracaoService;
 import com.apptarefas.service.SessaoService;
 import javafx.scene.control.ButtonBase;
 import javafx.scene.text.Text;
@@ -124,7 +124,7 @@ public class CalendarioTab extends Tab {
     private final Pane overlay = new Pane();
     private final Label tituloSemana = new Label();
     private final Label saudacao = new Label();
-    private final PerfilService perfil;
+    private final ConfiguracaoService perfil;
     private final ObservableIntegerValue streakKaizen;
     // cards de resumo da lateral
     private final Label kaizenValor = new Label();
@@ -171,7 +171,7 @@ public class CalendarioTab extends Tab {
      * @param aoComecar botão "▶ Começar" de um evento de estudo: inicia o foco nele direto
      */
     public CalendarioTab(LembreteService service, MateriaService materias, SessaoService sessoes,
-                         ObservableIntegerValue streakKaizen, PerfilService perfil, Toast toast,
+                         ObservableIntegerValue streakKaizen, ConfiguracaoService perfil, Toast toast,
                          Consumer<Lembrete> aoComecar) {
         super("Agenda");
         this.toast = toast;

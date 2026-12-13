@@ -205,4 +205,22 @@ class SchedulerServiceTest {
         assertEquals("🍅 Pomodoro (2 ciclos)",
                 SchedulerService.descreverTecnica(Tecnica.POMODORO, 50));
     }
+
+    @Test
+    void respeitaAJanelaDoCalendario() {
+        SchedulerService s = new SchedulerService(LocalTime.of(9, 0), LocalTime.of(13, 0));
+        // às 06:00 o primeiro horário é a abertura da janela
+        assertEquals(HOJE.atTime(9, 0),
+                s.sugerir(pedido(Prioridade.ALTA, 60), List.of(), HOJE.atTime(6, 0)).orElseThrow().inicio());
+        // depois do fim da janela vai para o dia seguinte
+        assertEquals(HOJE.plusDays(1).atTime(9, 0),
+                s.sugerir(pedido(Prioridade.ALTA, 60), List.of(), HOJE.atTime(12, 30)).orElseThrow().inicio());
+    }
+
+    @Test
+    void janelaAteMeiaNoite() {
+        SchedulerService s = new SchedulerService(LocalTime.of(8, 0), LocalTime.of(23, 59));
+        assertEquals(HOJE.atTime(22, 30),
+                s.sugerir(pedido(Prioridade.ALTA, 60), List.of(), HOJE.atTime(22, 30)).orElseThrow().inicio());
+    }
 }
