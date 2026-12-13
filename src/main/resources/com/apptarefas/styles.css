@@ -902,3 +902,152 @@
 .criador-rolagem,
 .criador-rolagem > .viewport { -fx-background-color: transparent; -fx-background-insets: 0; -fx-padding: 0; }
 .criador-rolagem { -fx-border-width: 0; }
+
+/* ---------- Perfil ---------- */
+.avatar-botao {
+    -fx-padding: 0;
+    -fx-background-color: transparent;
+    -fx-background-insets: 0;
+    -fx-background-radius: 20;
+    -fx-border-color: transparent;
+    -fx-border-width: 2;
+    -fx-border-radius: 20;
+    -fx-cursor: hand;
+}
+
+.avatar-botao:hover { -fx-border-color: rgba(255, 255, 255, 0.18); }
+.avatar-botao:selected { -fx-border-color: white; }
+
+.avatar {
+    -fx-min-width: 36;
+    -fx-min-height: 36;
+    -fx-max-width: 36;
+    -fx-max-height: 36;
+    -fx-alignment: center;
+    -fx-background-color: #7C5CFF;
+    -fx-background-radius: 18;
+    -fx-text-fill: white;
+    -fx-font-size: 14px;
+    -fx-font-weight: bold;
+}
+
+.avatar-grande {
+    -fx-min-width: 72;
+    -fx-min-height: 72;
+    -fx-max-width: 72;
+    -fx-max-height: 72;
+    -fx-background-radius: 36;
+    -fx-font-size: 24px;
+}
+
+.perfil-scroll,
+.perfil-scroll > .viewport {
+    -fx-background-color: transparent;
+    -fx-background-insets: 0;
+    -fx-padding: 0;
+}
+
+.perfil { -fx-padding: 32 24 40 24; }
+
+.perfil-nome {
+    -fx-font-size: 24px;
+    -fx-font-weight: bold;
+    -fx-text-fill: -texto;
+}
+
+.perfil-nome-campo { -fx-font-size: 14px; }
+
+.texto-secundario {
+    -fx-font-size: 13px;
+    -fx-text-fill: #8A8FA3;
+}
+
+.texto-alerta-pequeno {
+    -fx-font-size: 13px;
+    -fx-text-fill: -cor-prova;
+}
+
+.botao-icone { -fx-padding: 6; -fx-background-radius: 8; }
+.botao-icone .ikonli-font-icon { -fx-icon-color: #8A8FA3; -fx-icon-size: 14; }
+.botao-icone:hover .ikonli-font-icon { -fx-icon-color: -texto; }
+
+.perfil-card {
+    -fx-background-color: -card;
+    -fx-background-radius: 12;
+    -fx-padding: 20 24;
+}
+
+.numero-grande {
+    -fx-font-size: 24px;
+    -fx-font-weight: bold;
+    -fx-text-fill: -texto;
+}
+
+.perfil-destaque {
+    -fx-background-color: rgba(255, 255, 255, 0.03);
+    -fx-background-radius: 8;
+    -fx-padding: 8 12;
+}
+
+.destaque-valor {
+    -fx-font-size: 13px;
+    -fx-text-fill: -texto;
+}
+
+.perfil-bloco {
+    -fx-background-color: -card;
+    -fx-background-radius: 12;
+    -fx-padding: 24;
+}
+
+.perfil-secao {
+    -fx-font-size: 14px;
+    -fx-font-weight: bold;
+    -fx-text-fill: -texto;
+}
+
+.perfil-secao-icone { -fx-icon-color: #8A8FA3; -fx-icon-size: 14; }
+
+.grafico-barra {
+    -fx-background-color: rgba(124, 92, 255, 0.55);
+    -fx-background-radius: 4 4 2 2;
+}
+
+.grafico-barra.bateu-meta { -fx-background-color: #7C5CFF; }
+.grafico-barra.vazia { -fx-background-color: rgba(255, 255, 255, 0.06); }
+.grafico-barra:hover { -fx-opacity: 0.8; }
+
+.grafico-meta {
+    -fx-stroke: rgba(61, 220, 151, 0.7);
+    -fx-stroke-dash-array: 4 4;
+}
+
+.grafico-rotulo {
+    -fx-font-size: 11px;
+    -fx-text-fill: #8A8FA3;
+}
+
+.historico-grupo {
+    -fx-font-size: 13px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #8A8FA3;
+    -fx-padding: 16 0 4 0;
+}
+
+.historico-linha {
+    -fx-padding: 8 8;
+    -fx-background-radius: 8;
+}
+
+.historico-linha:hover { -fx-background-color: rgba(255, 255, 255, 0.03); }
+.historico-emoji { -fx-font-size: 14px; }
+.historico-titulo { -fx-font-size: 14px; -fx-text-fill: -texto; }
+
+.botao-reabrir {
+    -fx-font-size: 13px;
+    -fx-text-fill: #8A8FA3;
+    -fx-padding: 4 10;
+}
+
+.botao-reabrir:hover { -fx-text-fill: -color-accent-fg; }
+.carregar-mais { -fx-text-fill: -color-accent-fg; -fx-padding: 12 0 0 0; }

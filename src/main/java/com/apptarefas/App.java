@@ -11,6 +11,7 @@ import com.apptarefas.service.SomService;
 import com.apptarefas.service.TimerService;
 import com.apptarefas.view.CalendarioTab;
 import com.apptarefas.view.FluxoFoco;
+import com.apptarefas.view.PerfilTab;
 import com.apptarefas.view.TecnicasTab;
 import com.apptarefas.view.TimerTab;
 import com.apptarefas.view.Toast;
@@ -77,10 +78,22 @@ public class App extends Application {
                 toast, fluxo::comecarDireto);
         TimerTab timer = new TimerTab(timerService, sessoes, som, fluxo::escolherNoTimer);
         TecnicasTab tecnicas = new TecnicasTab(timerService.tecnicaProperty(), streak, sessoes, fluxo::usarTecnica);
+        PerfilTab perfil = new PerfilTab(lembretes, sessoes, config);
 
         ToggleButton pAgenda = pilula("Agenda", Feather.CALENDAR, agenda.getContent());
         pTimer[0] = pilula("Timer", Feather.CLOCK, timer.getContent());
         ToggleButton pTecnicas = pilula("Técnicas", Feather.STAR, tecnicas.getContent());
+
+        // avatar com a inicial do nome: abre o Perfil (faz parte do mesmo grupo das pílulas)
+        Label inicial = new Label(PerfilTab.inicial(config.nome()));
+        inicial.getStyleClass().add("avatar");
+        config.aoMudar(() -> inicial.setText(PerfilTab.inicial(config.nome())));
+        ToggleButton pPerfil = new ToggleButton(null, inicial);
+        pPerfil.getStyleClass().add("avatar-botao");
+        pPerfil.setToggleGroup(abas);
+        pPerfil.setUserData(perfil.getContent());
+        pPerfil.setFocusTraversable(false);
+        pPerfil.setTooltip(new javafx.scene.control.Tooltip("Perfil e configurações"));
 
         abas.selectedToggleProperty().addListener((o, antiga, nova) -> {
             if (nova == null) { // sempre uma pílula ativa
@@ -101,7 +114,9 @@ public class App extends Application {
         Region espaco = new Region();
         HBox.setHgrow(espaco, Priority.ALWAYS);
         HBox pilulas = new HBox(6, pAgenda, pTimer[0], pTecnicas);
-        HBox topo = new HBox(12, logo, nome, espaco, pilulas);
+        pilulas.setAlignment(Pos.CENTER_LEFT);
+        HBox.setMargin(pPerfil, new javafx.geometry.Insets(0, 0, 0, 8));
+        HBox topo = new HBox(12, logo, nome, espaco, pilulas, pPerfil);
         if (TimerService.DEV) {
             Label dev = new Label("DEV · 25 min = 10 s");
             dev.getStyleClass().add("selo");
