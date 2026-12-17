@@ -33,7 +33,7 @@ O Java já vem dentro do pacote. Se o Windows mostrar "O Windows protegeu o comp
 - A lista **Sem horário** (à esquerda) mostra o que ainda não tem horário. Arraste de lá para o calendário, ou solte nela para tirar do calendário.
 
 **3. Foque**
-- Na aba **Técnicas**, clique em **Usar** na técnica que quiser. O app mostra as **3 tarefas mais indicadas** para ela, com o motivo ("Prioridade alta", "Prova de Cálculo em 2 dias", "Adiada há 4 dias"…).
+- Na aba **Técnicas**, escolha uma técnica e clique em **Usar**. O app mostra as **3 tarefas mais indicadas** para ela, com o motivo ("Prioridade alta", "Prova de Cálculo em 2 dias", "Adiada há 4 dias"…).
 - Escolha uma (ou **Sem tarefa, só focar**) e clique em **Começar**: o timer já abre rodando.
 - Atalho: nas tarefas de **Estudo** (na lista ou no calendário), o botão de play começa o foco direto.
 
@@ -93,7 +93,7 @@ O Java já vem dentro do pacote. Se o Windows mostrar "O Windows protegeu o comp
   - toda sessão é salva com técnica, minutos e resultado;
   - Resetar no meio registra a sessão como interrompida;
   - os cards de técnica mostram "Hoje: N sessões · X min".
-- **Alerta sonoro:** acorde de 3 notas no fim do foco e 2 notas suaves no fim da pausa, com notificação do sistema se a janela estiver em segundo plano. Na aba Timer, o sino liga/desliga e um slider ajusta o volume. `-Dtaskgen.silencioso=true` desliga som e notificações.
+- **Alerta sonoro:** acorde de 3 notas no fim do foco e 2 notas suaves no fim da pausa, com notificação do sistema se a janela estiver em segundo plano. Na aba Timer, o sino liga/desliga e um slider ajusta o volume (as barrinhas do sino acompanham). `-Dtaskgen.silencioso=true` desliga som e notificações.
 
 ## Rodar a partir do código
 

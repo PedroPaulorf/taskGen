@@ -1,6 +1,7 @@
 package com.apptarefas.view;
 
 import com.apptarefas.model.Lembrete;
+import com.apptarefas.service.TimerService;
 
 import java.util.regex.Pattern;
 
@@ -24,5 +25,17 @@ final class Textos {
 
     static String titulo(Lembrete l) {
         return limpo(l.getTitulo());
+    }
+
+    /** Rótulo embaixo do tempo: "Foco · ciclo 2 de 4", "Foco · meta de 9 min", "Pausa curta"... */
+    static String fase(TimerService.Fase fase, String info) {
+        String t = limpo(info)
+                .replaceAll("ciclo (\\d+)/(\\d+)", "ciclo $1 de $2")
+                .replaceAll("Streak: (\\d+ dias?)\\s+•\\s+Meta: (\\d+ min)", "meta de $2\nSequência: $1")
+                .replace("cumprida! meta", "cumprida!\nNova meta")
+                .replace("Pausa longa! ", "Pausa longa · ");
+        String nome = fase == TimerService.Fase.PAUSA ? "Pausa" : "Foco";
+        if (t.startsWith(nome) || t.startsWith("Meta")) return t;
+        return nome + (t.startsWith("Você") || t.startsWith("Foque") ? "\n" : " · ") + t;
     }
 }

@@ -82,7 +82,7 @@ public class App extends Application {
         JanelaSemana janelaSemana = new JanelaSemana(raiz, moldura, semana);
         AgendaTab agenda = new AgendaTab(lembretes, sessoes, streak, config, semana, janelaSemana::abrir,
                 fluxo::comecarDireto);
-        TimerTab timer = new TimerTab(timerService, sessoes, som, fluxo::escolherNoTimer);
+        TimerTab timer = new TimerTab(timerService, sessoes, lembretes, som, fluxo::escolherNoTimer);
         TecnicasTab tecnicas = new TecnicasTab(timerService.tecnicaProperty(), streak, sessoes, fluxo::usarTecnica);
         PerfilTab perfil = new PerfilTab(lembretes, sessoes, config);
 

@@ -573,62 +573,19 @@
 .alca { -fx-cursor: s-resize; }
 
 /* ---------- Timer ---------- */
-.segmentado {
-    -fx-background-color: -fundo;
-    -fx-background-radius: 10;
-    -fx-border-color: -linhas;
-    -fx-border-radius: 10;
-    -fx-padding: 4;
-    -fx-background-radius: 6;
-    -fx-border-radius: 6;
-}
-
-.segmento-tecnica {
-    -fx-font-size: 13px;
-    -fx-padding: 8 16;
-    -fx-background-color: transparent;
-    -fx-background-radius: 6;
-    -fx-background-insets: 0;
-    -fx-border-width: 0;
-    -fx-text-fill: -texto-2;
-    -fx-effect: null;
-    -fx-cursor: hand;
-}
-
-.segmento-tecnica:hover { -fx-text-fill: -texto; }
-
-.segmento-tecnica:selected {
-    -fx-background-color: -item-ativo;
-    -fx-text-fill: -texto;
-    -fx-font-family: "Poppins SemiBold";
-}
-
-.segmento-fase {
-    -fx-padding: 8 16;
-    -fx-font-size: 12px;
-    -fx-font-family: "Poppins SemiBold";
-    -fx-text-fill: -texto-2;
-    -fx-background-radius: 6;
-}
-
-.segmento-fase.ativo {
-    -fx-background-color: -acento;
-    -fx-text-fill: -sobre-acento;
-}
-
 .anel-trilha {
     -fx-fill: transparent;
     -fx-stroke: -linhas;
-    -fx-stroke-width: 12;
+    -fx-stroke-width: 4;
 }
 
 .anel-progresso {
     -fx-fill: transparent;
     -fx-stroke: -acento;
-    -fx-stroke-width: 12;
+    -fx-stroke-width: 4;
 }
 
-.anel-progresso.pausa { -fx-stroke: -materia-verde; }
+.anel-progresso.pausa { -fx-stroke: -texto-2; }
 
 .timer-tempo {
     -fx-font-size: 72px;
@@ -637,39 +594,66 @@
 }
 
 .timer-info {
-    -fx-font-size: 12px;
-    -fx-text-fill: -texto-2;
-}
-
-/* ---------- Técnicas ---------- */
-.card {
-    -fx-padding: 8 32;
-    -fx-border-color: transparent transparent transparent -linhas;
-}
-
-.card.primeiro { -fx-border-color: transparent; }
-
-.card-icone { -fx-icon-size: 24; -fx-icon-color: -texto; }
-.card:ativo .card-icone { -fx-icon-color: -acento; }
-.card:ativo .card-nome { -fx-text-fill: -acento; }
-
-.card-nome {
-    -fx-font-size: 18px;
-    -fx-font-family: "Poppins SemiBold";
-    -fx-text-fill: -texto;
-}
-
-.card-descricao {
     -fx-font-size: 13px;
     -fx-text-fill: -texto-2;
 }
 
-.ideal-para {
-    -fx-padding: 8 0;
+.foco-rotulo { -fx-font-size: 13px; -fx-text-fill: -texto-2; }
+.foco-titulo, .foco-titulo:visited {
+    -fx-font-size: 18px;
+    -fx-font-family: "Poppins Medium";
+    -fx-text-fill: -texto;
+    -fx-border-color: transparent;
+    -fx-padding: 0;
 }
+/* o título da tarefa é o botão de trocar */
+.foco-trocar { -fx-underline: false; -fx-graphic-text-gap: 8; }
+.foco-trocar:hover { -fx-underline: true; }
+.foco-trocar .ikonli-font-icon { -fx-icon-color: -texto-2; -fx-icon-size: 14; }
+.foco-trocar:hover .ikonli-font-icon { -fx-icon-color: -acento; }
+.foco-tecnica { -fx-underline: true; -fx-graphic-text-gap: 4; }
+.foco-tecnica .ikonli-font-icon { -fx-icon-color: -acento; -fx-icon-size: 12; }
+.foco-cor { -fx-min-width: 8; -fx-max-width: 8; -fx-min-height: 8; -fx-max-height: 8; -fx-background-radius: 1; }
 
-.ideal-rotulo { -fx-fill: -texto-2; -fx-font-size: 14px; }
-.ideal-valor  { -fx-fill: -texto; -fx-font-size: 14px; -fx-font-family: "Poppins SemiBold"; }
+.botao-timer { -fx-min-height: 48; -fx-pref-height: 48; -fx-padding: 0 28; -fx-font-size: 14px; }
+.botao-som { -fx-padding: 4; }
+.botao-som .ikonli-font-icon { -fx-icon-color: -texto-2; -fx-icon-size: 18; }
+.volume .progress { -fx-background-color: -acento; -fx-background-insets: 6 0; -fx-background-radius: 4; }
+.volume .thumb { -fx-background-color: -acento; -fx-background-insets: 2; }
+.sino-barra { -fx-fill: transparent; -fx-stroke: -texto-2; -fx-stroke-width: 1.5; -fx-stroke-line-cap: round; }
+
+.timer { -fx-padding: 40 48 24 0; }
+.timer-sessoes { -fx-pref-width: 341; -fx-padding: 0 0 0 40; -fx-border-color: transparent transparent transparent -linhas; }
+.timer.estreita { -fx-padding: 24 24 24 0; }
+.timer.estreita .timer-sessoes { -fx-pref-width: 300; -fx-padding: 0 0 0 24; }
+.sessao-linha { -fx-min-height: 57; -fx-border-color: transparent transparent -linhas transparent; }
+.sessao-detalhe { -fx-font-size: 12px; -fx-text-fill: -texto-2; }
+.sessao-total { -fx-min-height: 54; }
+
+/* ---------- Técnicas ---------- */
+.tecnica-linha {
+    -fx-min-height: 80;
+    -fx-padding: 0 16;
+    -fx-background-color: transparent;
+    -fx-background-radius: 0;
+    -fx-background-insets: 0;
+    -fx-border-color: transparent transparent -linhas transparent;
+    -fx-border-radius: 0;
+    -fx-border-width: 1;
+    -fx-effect: null;
+    -fx-cursor: hand;
+}
+.tecnica-linha:hover { -fx-background-color: -linhas-fracas; }
+.tecnica-linha:selected { -fx-background-color: -item-ativo; }
+.tecnicas-corpo { -fx-spacing: 48; }
+.tecnica-detalhes { -fx-padding: 0 0 0 48; -fx-border-color: transparent transparent transparent -linhas; }
+.tecnica-nome { -fx-font-size: 32px; -fx-font-family: "Poppins SemiBold"; -fx-text-fill: -texto; }
+.tecnica-descricao { -fx-font-size: 15px; -fx-text-fill: -texto; -fx-line-spacing: 3; }
+.tecnica-linhas { -fx-border-color: -linhas transparent transparent transparent; }
+.tecnica-dado { -fx-min-height: 53; -fx-border-color: transparent transparent -linhas transparent; }
+.estreita .tecnicas-corpo { -fx-spacing: 24; }
+.estreita .tecnica-detalhes { -fx-padding: 0 0 0 24; }
+.estreita .tecnica-texto { -fx-padding: 0 16 0 0; }
 
 .selo {
     -fx-padding: 4 8;
@@ -817,52 +801,12 @@
 /* Timer: no que estou focando */
 .painel-foco { -fx-padding: 2 0 0 0; }
 
-.foco-rotulo {
-    -fx-font-size: 14px;
-    -fx-text-fill: -texto-2;
-}
-
-.foco-titulo {
-    -fx-font-size: 14px;
-    -fx-font-family: "Poppins SemiBold";
-    -fx-text-fill: -texto;
-}
-
-.foco-materia {
-    -fx-padding: 2 8;
-    -fx-font-size: 12px;
-    -fx-font-family: "Poppins SemiBold";
-    -fx-text-fill: -acento;
-    -fx-background-color: -item-ativo;
-    -fx-background-radius: 6;
-}
-
-.foco-minutos {
-    -fx-font-size: 12px;
-    -fx-text-fill: -texto-2;
-}
-
 .foco-link,
 .foco-link:visited {
-    -fx-font-size: 12px;
+    -fx-font-size: 13px;
     -fx-text-fill: -acento;
     -fx-border-color: transparent;
     -fx-padding: 0;
-}
-
-.foco-trocar {
-    -fx-padding: 2 8;
-    -fx-font-size: 12px;
-    -fx-text-fill: -texto-2;
-    -fx-graphic-text-gap: 8;
-}
-
-.foco-trocar .ikonli-font-icon { -fx-icon-color: -texto-2; -fx-icon-size: 12; }
-
-/* Técnicas */
-.card-hoje {
-    -fx-font-size: 12px;
-    -fx-text-fill: -acento;
 }
 
 /* Modal "Escolher tarefa" */
@@ -1169,10 +1113,8 @@
 .carregar-mais { -fx-text-fill: -acento; -fx-padding: 16 0 0 0; }
 
 /* ---------- Ícones dentro de outros componentes ---------- */
-.chip-opcao, .segmento-tecnica { -fx-graphic-text-gap: 8; }
-.chip-opcao .icone, .segmento-tecnica .icone { -fx-icon-size: 14; }
-.segmento-tecnica .icone { -fx-icon-color: -texto-2; }
-.segmento-tecnica:selected .icone { -fx-icon-color: -texto; }
+.chip-opcao { -fx-graphic-text-gap: 8; }
+.chip-opcao .icone { -fx-icon-size: 14; }
 .chip-opcao:selected .icone { -fx-icon-color: -sobre-acento; }
 .criador-titulo { -fx-graphic-text-gap: 10; }
 .criador-titulo .icone { -fx-icon-size: 18; }
@@ -1192,7 +1134,7 @@
 .scroll-bar > .increment-button > .increment-arrow, .scroll-bar > .decrement-button > .decrement-arrow { -fx-padding: 0; -fx-shape: null; }
 
 /* ---------- Horários: dígitos com a mesma largura ---------- */
-.evento-hora, .rotulo-hora, .marcador-fora, .escolha-duracao, .foco-minutos, .prep-item, .campo-horario {
+.evento-hora, .rotulo-hora, .marcador-fora, .escolha-duracao, .sessao-detalhe, .prep-item, .campo-horario {
     -fx-font-family: "Poppins Tabular";
 }
 
