@@ -96,8 +96,8 @@ public class TecnicasTab extends Tab {
         usar.getStyleClass().add("botao-grande");
         usar.setOnAction(e -> aoUsar.accept(t));
 
-        VBox card = new VBox(10, topo, nome, resumo, hoje, respiro, ideal, usar);
-        VBox.setMargin(ideal, new javafx.geometry.Insets(14, 0, 8, 0));
+        VBox card = new VBox(8, topo, nome, resumo, hoje, respiro, ideal, usar);
+        VBox.setMargin(ideal, new javafx.geometry.Insets(16, 0, 8, 0));
         card.getStyleClass().add("card");
         card.setPrefSize(400, 340);
         card.setMinWidth(220);

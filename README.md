@@ -69,7 +69,8 @@ O Java já vem dentro do pacote. Se o Windows mostrar "O Windows protegeu o comp
   - opção de esconder sábado e domingo (5 colunas);
   - o agendador e o Criador rápido sugerem horários dentro desse intervalo.
 - **Visual limpo:** só linhas de hora cheia, cards sem borda, blocos com fundo suave na cor da tarefa e uma barra lateral na cor cheia.
-- **Cor personalizada:** escolha uma de 8 cores (ou o padrão do tipo) no Criador rápido, na edição ou no botão direito do bloco → *Cor*. O bloco usa a cor num fundo suave com uma barra lateral na cor cheia.
+- **Tema claro e escuro:** troca na hora em Perfil → Configurações (fica salvo em `config.json`).
+- **Cor personalizada:** escolha uma de 4 cores (ou o padrão do tipo) no Criador rápido, na edição ou no botão direito do bloco → *Cor*. O bloco usa a cor num fundo suave com uma barra lateral na cor cheia.
 - **Menu do botão direito** em blocos e tarefas da lista: Concluir/Reabrir, Cor, Editar, Excluir.
 - **Preparação automática:** ao criar uma Prova, Apresentação ou Trabalho, o app cria as sessões de estudo antes do evento (1–3 sessões, 25 min a 1h30, começando 1–3 dias antes), em dias diferentes e sem sobrepor nada, com prévia ("Vou criar 2 sessões de estudo: Qua 14:00 e Qui 09:00").
   - o evento mostra "📚 1/2 preparações" e, ao concluir todas, "✅ Preparado";
@@ -132,7 +133,8 @@ Para um instalador `.exe` (com atalho no menu Iniciar), use `.\empacotar.ps1 -Ti
 ## Stack
 
 - **Java 21** e **JavaFX 21**: interface, animações e arrastar e soltar feitos à mão.
-- [**AtlantaFX**](https://github.com/mkpaz/atlantafx) (PrimerDark), com tema próprio em CSS.
+- [**AtlantaFX**](https://github.com/mkpaz/atlantafx) (PrimerLight/PrimerDark), com tema próprio em CSS.
+- **[Poppins](https://github.com/itfoundry/Poppins)** embutida em `resources/fonts` (licença OFL, no mesmo diretório). A variante "Poppins Tabular" é a Poppins com os dígitos na mesma largura, para o timer e os horários.
 - **Gson**: persistência em JSON, com `TypeAdapter` para `LocalDate`, `LocalTime` e `LocalDateTime`.
 - [**Ikonli**](https://kordamp.org/ikonli/) (Feather): ícones.
 - **JUnit 5**: testes do agendador, das sugestões, das sessões e da persistência.

@@ -1,6 +1,5 @@
 package com.apptarefas;
 
-import atlantafx.base.theme.PrimerDark;
 import com.apptarefas.persistencia.Armazenamento;
 import com.apptarefas.service.LembreteService;
 import com.apptarefas.service.MateriaService;
@@ -13,6 +12,7 @@ import com.apptarefas.view.CalendarioTab;
 import com.apptarefas.view.FluxoFoco;
 import com.apptarefas.view.PerfilTab;
 import com.apptarefas.view.TecnicasTab;
+import com.apptarefas.view.Tema;
 import com.apptarefas.view.TimerTab;
 import com.apptarefas.view.Toast;
 import javafx.animation.FadeTransition;
@@ -50,7 +50,7 @@ public class App extends Application {
 
     @Override
     public void start(Stage stage) {
-        Application.setUserAgentStylesheet(new PrimerDark().getUserAgentStylesheet());
+        Tema.carregarFontes();
 
         // ---- dados (~/.taskgen) ----
         Armazenamento.migrarArquivosAntigos();
@@ -58,6 +58,8 @@ public class App extends Application {
         Runnable janela = () -> SchedulerService.definirJanelaPadrao(config.horaInicio(), config.horaFim());
         janela.run();
         config.aoMudar(janela);
+        Tema.definir(config.temaEscuro());
+        config.aoMudar(() -> Tema.definir(config.temaEscuro()));
         LembreteService lembretes = new LembreteService();
         MateriaService materias = new MateriaService();
         SessaoService sessoes = new SessaoService(lembretes);
@@ -113,10 +115,10 @@ public class App extends Application {
         nome.getStyleClass().add("logo-nome");
         Region espaco = new Region();
         HBox.setHgrow(espaco, Priority.ALWAYS);
-        HBox pilulas = new HBox(6, pAgenda, pTimer[0], pTecnicas);
+        HBox pilulas = new HBox(8, pAgenda, pTimer[0], pTecnicas);
         pilulas.setAlignment(Pos.CENTER_LEFT);
         HBox.setMargin(pPerfil, new javafx.geometry.Insets(0, 0, 0, 8));
-        HBox topo = new HBox(12, logo, nome, espaco, pilulas, pPerfil);
+        HBox topo = new HBox(8, logo, nome, espaco, pilulas, pPerfil);
         if (TimerService.DEV) {
             Label dev = new Label("DEV · 25 min = 10 s");
             dev.getStyleClass().add("selo");
@@ -132,7 +134,7 @@ public class App extends Application {
         raiz.getStyleClass().add("raiz");
 
         Scene scene = new Scene(raiz, 1280, 800);
-        scene.getStylesheets().add(getClass().getResource("styles.css").toExternalForm());
+        Tema.vestir(scene);
 
         // Ctrl+N: Criador rápido, de qualquer aba
         scene.getAccelerators().put(new KeyCodeCombination(KeyCode.N, KeyCombination.SHORTCUT_DOWN), () -> {

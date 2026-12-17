@@ -50,7 +50,7 @@ public class EscolherTarefaDialog extends ModalBase {
     private final MateriaService materias;
     private final SugestaoService sugestoes = new SugestaoService();
 
-    private final VBox corpo = new VBox(12);
+    private final VBox corpo = new VBox(16);
     private final ToggleGroup grupo = new ToggleGroup();
     private final List<ToggleButton> linhasVisiveis = new ArrayList<>();
     private final Button comecar = new Button("Começar", new FontIcon(Feather.PLAY));
@@ -72,7 +72,7 @@ public class EscolherTarefaDialog extends ModalBase {
         Label atalho = new Label("Esc para cancelar");
         atalho.getStyleClass().add("criador-atalho");
         atalho.setMinWidth(Region.USE_PREF_SIZE);
-        HBox cabecalho = new HBox(10, titulo, espaco, atalho);
+        HBox cabecalho = new HBox(8, titulo, espaco, atalho);
         cabecalho.setAlignment(Pos.TOP_LEFT);
 
         Button cancelar = new Button("Cancelar");
@@ -84,7 +84,7 @@ public class EscolherTarefaDialog extends ModalBase {
         comecar.setOnAction(e -> confirmar());
         Region espaco2 = new Region();
         HBox.setHgrow(espaco2, Priority.ALWAYS);
-        HBox botoes = new HBox(10, espaco2, cancelar, comecar);
+        HBox botoes = new HBox(8, espaco2, cancelar, comecar);
         botoes.setAlignment(Pos.CENTER_RIGHT);
 
         caixa.getChildren().addAll(cabecalho, corpo, botoes);
@@ -130,13 +130,13 @@ public class EscolherTarefaDialog extends ModalBase {
             Button nova = new Button("Nova tarefa", new FontIcon(Feather.PLUS));
             nova.getStyleClass().addAll("accent", "botao-pequeno");
             nova.setOnAction(e -> criarTarefa());
-            VBox estado = new VBox(12, vazio, nova);
+            VBox estado = new VBox(16, vazio, nova);
             estado.setAlignment(Pos.CENTER);
             estado.getStyleClass().add("escolha-estado-vazio");
             corpo.getChildren().add(estado);
         } else {
             corpo.getChildren().add(secao("✨ Sugeridas"));
-            VBox sugeridas = new VBox(6);
+            VBox sugeridas = new VBox(8);
             for (Sugestao s : todas.subList(0, Math.min(QTD_SUGERIDAS, todas.size()))) {
                 sugeridas.getChildren().add(linha(s.tarefa(), s.motivo()));
             }
@@ -180,7 +180,7 @@ public class EscolherTarefaDialog extends ModalBase {
         TextField campoBusca = new TextField(busca);
         campoBusca.setPromptText("Buscar tarefa…");
         campoBusca.getStyleClass().add("campo-titulo");
-        VBox lista = new VBox(6);
+        VBox lista = new VBox(8);
         Runnable filtrar = () -> {
             String q = campoBusca.getText().trim().toLowerCase(Locale.ROOT);
             busca = campoBusca.getText();
@@ -209,7 +209,7 @@ public class EscolherTarefaDialog extends ModalBase {
 
     /** Uma opção selecionável. {@code tarefa == null} = foco livre. */
     private ToggleButton linha(Lembrete tarefa, String motivo) {
-        HBox conteudo = new HBox(10);
+        HBox conteudo = new HBox(8);
         conteudo.setAlignment(Pos.CENTER_LEFT);
         if (tarefa == null) {
             Label icone = new Label("⚡");

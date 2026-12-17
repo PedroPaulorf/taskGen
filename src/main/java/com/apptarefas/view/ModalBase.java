@@ -21,7 +21,7 @@ abstract class ModalBase {
     private static final Interpolator SUAVE = Interpolator.SPLINE(0.2, 0, 0, 1);
 
     protected final Stage stage = new Stage(StageStyle.TRANSPARENT);
-    protected final VBox caixa = new VBox(14);
+    protected final VBox caixa = new VBox(16);
     private boolean fechando;
 
     protected ModalBase(Window dono, double largura) {
@@ -30,11 +30,11 @@ abstract class ModalBase {
         caixa.setMaxWidth(largura);
 
         StackPane raiz = new StackPane(caixa);
-        raiz.setPadding(new Insets(28)); // espaço para a sombra
+        raiz.setPadding(new Insets(32)); // espaço para a sombra
         raiz.setStyle("-fx-background-color: transparent;");
         Scene cena = new Scene(raiz);
         cena.setFill(Color.TRANSPARENT);
-        cena.getStylesheets().add(ModalBase.class.getResource("/com/apptarefas/styles.css").toExternalForm());
+        Tema.vestir(cena);
 
         stage.setScene(cena);
         stage.initModality(Modality.WINDOW_MODAL);

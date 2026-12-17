@@ -219,7 +219,7 @@ public class FluxoFoco {
     private static HBox linhaToast(Label texto, Button acao) {
         Region espaco = new Region();
         HBox.setHgrow(espaco, Priority.ALWAYS);
-        HBox linha = new HBox(14, texto, espaco, acao);
+        HBox linha = new HBox(16, texto, espaco, acao);
         linha.setAlignment(Pos.CENTER_LEFT);
         return linha;
     }

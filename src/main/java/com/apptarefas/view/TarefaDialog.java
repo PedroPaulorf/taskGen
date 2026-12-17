@@ -57,7 +57,7 @@ public class TarefaDialog extends Dialog<TarefaDialog.Acao> {
 
         Label lQuando = new Label("🕑  " + quando);
         lQuando.getStyleClass().add("dialog-quando");
-        HBox linhaPrioridade = new HBox(10, new Label("Prioridade"), prioridade);
+        HBox linhaPrioridade = new HBox(8, new Label("Prioridade"), prioridade);
         linhaPrioridade.setAlignment(Pos.CENTER_LEFT);
 
         tecnica.getItems().add(null);
@@ -67,22 +67,21 @@ public class TarefaDialog extends Dialog<TarefaDialog.Acao> {
             @Override public String toString(Tecnica t) { return t == null ? "Nenhuma" : t.getEmoji() + " " + t.getNome(); }
             @Override public Tecnica fromString(String s) { return null; }
         });
-        HBox linhaTecnica = new HBox(10, new Label("Técnica"), tecnica);
+        HBox linhaTecnica = new HBox(8, new Label("Técnica"), tecnica);
         linhaTecnica.setAlignment(Pos.CENTER_LEFT);
 
         TipoTarefa tipo = existente != null ? existente.getTipo() : TipoTarefa.OUTRO;
         cor = new SeletorCor(existente != null ? existente.getCor() : null, Cores.corPadrao(tipo));
         Label rotuloCor = new Label("Cor");
         rotuloCor.setMinWidth(Label.USE_PREF_SIZE);
-        HBox linhaCor = new HBox(10, rotuloCor, cor);
+        HBox linhaCor = new HBox(8, rotuloCor, cor);
         linhaCor.setAlignment(Pos.CENTER_LEFT);
 
-        VBox conteudo = new VBox(14, titulo, lQuando, linhaPrioridade, linhaTecnica, linhaCor);
+        VBox conteudo = new VBox(16, titulo, lQuando, linhaPrioridade, linhaTecnica, linhaCor);
         if (existente != null) conteudo.getChildren().add(feito);
         conteudo.setPrefWidth(460);
         getDialogPane().setContent(conteudo);
-        getDialogPane().getStylesheets().add(
-                TarefaDialog.class.getResource("/com/apptarefas/styles.css").toExternalForm());
+        Tema.vestir(getDialogPane());
 
         ButtonType salvar = new ButtonType("Salvar", ButtonBar.ButtonData.OK_DONE);
         ButtonType cancelar = new ButtonType("Cancelar", ButtonBar.ButtonData.CANCEL_CLOSE);
@@ -142,7 +141,7 @@ public class TarefaDialog extends Dialog<TarefaDialog.Acao> {
             preencher.run();
             getDialogPane().getScene().getWindow().sizeToScene();
         });
-        VBox secao = new VBox(6, rotulo, lista, mais, aviso);
+        VBox secao = new VBox(8, rotulo, lista, mais, aviso);
         secao.getStyleClass().add("dialog-prep");
         ((VBox) getDialogPane().getContent()).getChildren().add(secao);
     }

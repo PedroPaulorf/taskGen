@@ -12,7 +12,7 @@ import javafx.scene.shape.Circle;
 import javafx.scene.paint.Color;
 
 /**
- * Linha "Cor": 8 bolinhas da paleta + "Padrão do tipo".
+ * Linha "Cor": as 4 bolinhas da paleta + "Padrão do tipo".
  * O valor é o hex escolhido ou null (= padrão do tipo).
  */
 public class SeletorCor extends HBox {
@@ -22,7 +22,7 @@ public class SeletorCor extends HBox {
     private final Circle amostraPadrao = new Circle(6);
 
     public SeletorCor(String inicial, String corPadrao) {
-        super(6);
+        super(8);
         setAlignment(Pos.CENTER_LEFT);
         getStyleClass().add("seletor-cor");
 
@@ -35,10 +35,10 @@ public class SeletorCor extends HBox {
         getChildren().add(padrao);
         definirCorPadrao(corPadrao);
 
-        for (Cores.Opcao o : Cores.PALETA) {
+        for (Cores.Opcao o : Tema.OPCOES) {
             ToggleButton b = new ToggleButton();
             b.getStyleClass().add("bolinha-cor");
-            b.setStyle("-fx-background-color: " + o.hex() + ";");
+            b.setStyle("-fx-background-color: " + Tema.pastel(o.hex()) + ";");
             b.setUserData(o.hex());
             b.setToggleGroup(grupo);
             b.setFocusTraversable(false);
@@ -58,13 +58,14 @@ public class SeletorCor extends HBox {
 
     /** Atualiza a amostra do "Padrão" (ex.: quando o tipo muda no Criador rápido). */
     public void definirCorPadrao(String hex) {
-        amostraPadrao.setFill(Color.web(hex));
+        amostraPadrao.setFill(Color.web(Tema.pastel(hex)));
     }
 
     public void selecionar(String hex) {
         String h = Cores.normalizar(hex);
         grupo.getToggles().stream()
-                .filter(t -> h == null ? t.getUserData() == null : h.equals(t.getUserData()))
+                .filter(t -> h == null ? t.getUserData() == null : t.getUserData() != null
+                        && Tema.pastel(h).equals(Tema.pastel((String) t.getUserData())))
                 .findFirst()
                 .ifPresentOrElse(t -> t.setSelected(true), () -> grupo.getToggles().get(0).setSelected(true));
         valor.set(h != null && grupo.getSelectedToggle().getUserData() != null ? h : null);

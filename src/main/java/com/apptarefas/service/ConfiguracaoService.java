@@ -64,6 +64,11 @@ public class ConfiguracaoService {
         return Boolean.TRUE.equals(config.esconderFimDeSemana);
     }
 
+    /** Sem tema salvo (ou valor desconhecido), o app abre no claro. */
+    public boolean temaEscuro() {
+        return "escuro".equals(config.tema);
+    }
+
     // ---------- escrita ----------
 
     public void definirNome(String nome) {
@@ -91,6 +96,10 @@ public class ConfiguracaoService {
 
     public void definirEsconderFimDeSemana(boolean esconder) {
         gravar(c -> c.esconderFimDeSemana = esconder);
+    }
+
+    public void definirTemaEscuro(boolean escuro) {
+        gravar(c -> c.tema = escuro ? "escuro" : "claro");
     }
 
     /** Avisado depois de qualquer mudança salva. */

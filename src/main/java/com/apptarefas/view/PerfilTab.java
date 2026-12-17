@@ -17,6 +17,8 @@ import javafx.scene.control.ScrollPane;
 import javafx.scene.control.Spinner;
 import javafx.scene.control.SpinnerValueFactory;
 import javafx.scene.control.TextField;
+import javafx.scene.control.ToggleButton;
+import javafx.scene.control.ToggleGroup;
 import javafx.scene.control.Tooltip;
 import javafx.scene.input.KeyCode;
 import javafx.scene.layout.GridPane;
@@ -79,6 +81,9 @@ public class PerfilTab {
     private final ComboBox<Integer> horaFim = new ComboBox<>();
     private final Spinner<Integer> meta = new Spinner<>();
     private final CheckBox fimDeSemana = new CheckBox("Esconder sábado e domingo");
+    private final ToggleGroup tema = new ToggleGroup();
+    private final ToggleButton temaClaro = new ToggleButton("Claro");
+    private final ToggleButton temaEscuro = new ToggleButton("Escuro");
     private final Label erroHorario = new Label();
     private boolean carregandoConfig;
 
@@ -128,7 +133,7 @@ public class PerfilTab {
         desde.getStyleClass().add("texto-secundario");
         VBox textos = new VBox(4, linhaNome, desde);
         textos.setAlignment(Pos.CENTER_LEFT);
-        HBox h = new HBox(20, avatar, textos);
+        HBox h = new HBox(24, avatar, textos);
         h.setAlignment(Pos.CENTER_LEFT);
         return h;
     }
@@ -222,6 +227,8 @@ public class PerfilTab {
         horaFim.setItems(FXCollections.observableArrayList(fins));
         horaInicio.setConverter(hora);
         horaFim.setConverter(hora);
+        horaInicio.getStyleClass().add("campo-horario");
+        horaFim.getStyleClass().add("campo-horario");
         horaInicio.setVisibleRowCount(8);
         horaFim.setVisibleRowCount(8);
         horaInicio.setOnAction(e -> salvarHorario());
@@ -246,6 +253,17 @@ public class PerfilTab {
 
         fimDeSemana.setOnAction(e -> config.definirEsconderFimDeSemana(fimDeSemana.isSelected()));
 
+        // seletor provisório: o lugar definitivo vem na fase 5 do redesign
+        for (ToggleButton b : List.of(temaClaro, temaEscuro)) {
+            b.setToggleGroup(tema);
+            b.getStyleClass().add("chip-opcao");
+            b.setOnAction(e -> {
+                b.setSelected(true); // sempre um marcado
+                if (config.temaEscuro() != (b == temaEscuro)) config.definirTemaEscuro(b == temaEscuro);
+            });
+        }
+        HBox linhaTema = new HBox(8, temaClaro, temaEscuro);
+
         GridPane g = new GridPane();
         g.setHgap(24);
         g.setVgap(16);
@@ -253,6 +271,8 @@ public class PerfilTab {
         g.addRow(1, rotulo("Horário do calendário"), horario);
         g.addRow(2, rotulo("Meta diária de foco"), linhaMeta);
         g.addRow(3, rotulo("Fim de semana"), fimDeSemana);
+
+        g.addRow(4, rotulo("Tema"), linhaTema);
 
         Label versao = new Label("taskGen " + com.apptarefas.Versao.atual());
         versao.getStyleClass().add("texto-secundario");
@@ -275,6 +295,7 @@ public class PerfilTab {
         horaFim.setValue(config.horaFim());
         meta.getValueFactory().setValue(config.metaDiariaMinutos());
         fimDeSemana.setSelected(config.esconderFimDeSemana());
+        (config.temaEscuro() ? temaEscuro : temaClaro).setSelected(true);
         carregandoConfig = false;
     }
 
@@ -410,7 +431,7 @@ public class PerfilTab {
         reabrir.getStyleClass().addAll("flat", "botao-reabrir");
         reabrir.setFocusTraversable(false);
         reabrir.setOnAction(e -> lembretes.marcarFeito(l, false, LocalDateTime.now()));
-        HBox h = new HBox(12, emoji, titulo, materia, minutos, reabrir);
+        HBox h = new HBox(16, emoji, titulo, materia, minutos, reabrir);
         h.setAlignment(Pos.CENTER_LEFT);
         h.getStyleClass().add("historico-linha");
         return h;

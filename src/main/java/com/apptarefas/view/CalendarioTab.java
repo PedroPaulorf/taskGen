@@ -217,7 +217,7 @@ public class CalendarioTab extends Tab {
         VBox textos = new VBox(2, saudacao, linhaSemana);
         Region espacoBarra = new Region();
         HBox.setHgrow(espacoBarra, Priority.ALWAYS);
-        HBox legenda = new HBox(18, itemLegenda("Prova", "tipo-prova"),
+        HBox legenda = new HBox(16, itemLegenda("Prova", "tipo-prova"),
                 itemLegenda("Apresentação", "tipo-apresentacao"),
                 itemLegenda("Estudo", "tipo-estudo"), itemLegenda("Lembrete", "tipo-lembrete"));
         legenda.setAlignment(Pos.CENTER_RIGHT);
@@ -396,7 +396,7 @@ public class CalendarioTab extends Tab {
         ponto.getStyleClass().addAll("ponto", classeTipo);
         Label l = new Label(texto);
         l.getStyleClass().add("legenda-texto");
-        HBox item = new HBox(7, ponto, l);
+        HBox item = new HBox(8, ponto, l);
         item.setAlignment(Pos.CENTER_LEFT);
         return item;
     }
@@ -421,14 +421,14 @@ public class CalendarioTab extends Tab {
         check.setOnAction(e -> service.marcarFeito(l, check.isSelected(), LocalDateTime.now()));
         Region ponto = new Region();
         ponto.getStyleClass().add("ponto");
-        ponto.setStyle("-fx-background-color: " + Cores.corDe(l) + ";");
+        ponto.setStyle("-fx-background-color: " + Tema.corDe(l) + ";");
         Label titulo = new Label(l.getTitulo());
         titulo.setTextOverrun(OverrunStyle.ELLIPSIS);
         titulo.setMaxWidth(Double.MAX_VALUE);
         titulo.getStyleClass().add("chip-titulo");
         HBox.setHgrow(titulo, Priority.ALWAYS);
 
-        HBox chip = new HBox(10, check, ponto, titulo);
+        HBox chip = new HBox(8, check, ponto, titulo);
         chip.setAlignment(Pos.CENTER_LEFT);
         chip.getStyleClass().add("chip");
         if (l.isFeito()) {
@@ -880,8 +880,8 @@ public class CalendarioTab extends Tab {
         MenuItem padrao = new MenuItem((atual == null ? "● " : "    ") + "Padrão do tipo", bolinha(l.getTipo().getCor()));
         padrao.setOnAction(e -> service.definirCor(l, null));
         cor.getItems().addAll(padrao, new SeparatorMenuItem());
-        for (Cores.Opcao o : Cores.PALETA) {
-            MenuItem item = new MenuItem((o.hex().equals(atual) ? "● " : "    ") + o.nome(), bolinha(o.hex()));
+        for (Cores.Opcao o : Tema.OPCOES) {
+            MenuItem item = new MenuItem((atual != null && Tema.pastel(o.hex()).equals(Tema.pastel(atual)) ? "● " : "    ") + o.nome(), bolinha(o.hex()));
             item.setOnAction(e -> service.definirCor(l, o.hex()));
             cor.getItems().add(item);
         }
@@ -898,7 +898,7 @@ public class CalendarioTab extends Tab {
     }
 
     private static Circle bolinha(String hex) {
-        Circle c = new Circle(6, Color.web(hex));
+        Circle c = new Circle(6, Color.web(Tema.pastel(hex)));
         return c;
     }
 
@@ -914,8 +914,7 @@ public class CalendarioTab extends Tab {
             a.setTitle("Excluir");
             a.setHeaderText("Excluir também " + (pendentes == 1 ? "a sessão de preparação não concluída?"
                     : "as " + pendentes + " sessões de preparação não concluídas?"));
-            a.getDialogPane().getStylesheets().add(
-                    CalendarioTab.class.getResource("/com/apptarefas/styles.css").toExternalForm());
+            Tema.vestir(a.getDialogPane());
             Optional<ButtonType> r = a.showAndWait();
             if (r.isEmpty() || r.get() == ButtonType.CANCEL) return;
             service.removerEvento(l, r.get() == junto);
@@ -946,7 +945,7 @@ public class CalendarioTab extends Tab {
         });
         Region espaco = new Region();
         HBox.setHgrow(espaco, Priority.ALWAYS);
-        HBox linha = new HBox(10, msg, espaco, nao, sim);
+        HBox linha = new HBox(8, msg, espaco, nao, sim);
         linha.setAlignment(Pos.CENTER_LEFT);
         toast.mostrar(Duration.seconds(10), null, linha);
     }
@@ -1404,8 +1403,8 @@ public class CalendarioTab extends Tab {
                 default -> "tipo-lembrete";
             });
             // estilo Google Agenda / Notion: barra de 3px na cor cheia + fundo com 20% da cor
-            String cor = Cores.corDe(l);
-            setStyle("-fx-background-color: " + cor + ", #161925, " + Cores.comOpacidade(cor, 0.2) + ";"
+            String cor = Tema.corDe(l);
+            setStyle("-fx-background-color: " + cor + ", -fundo, " + Cores.comOpacidade(cor, 0.2) + ";"
                     + "-fx-background-insets: 0, 0 0 0 3, 0 0 0 3;"
                     + "-fx-background-radius: 6, 0 6 6 0, 0 6 6 0;");
             icone.setText(l.getTecnica() != null ? l.getTecnica().getEmoji() : "");
@@ -1609,8 +1608,7 @@ public class CalendarioTab extends Tab {
         d.setTitle("Seu nome");
         d.setHeaderText("Como você quer ser chamado?");
         d.setContentText("Nome:");
-        d.getDialogPane().getStylesheets().add(
-                CalendarioTab.class.getResource("/com/apptarefas/styles.css").toExternalForm());
+        Tema.vestir(d.getDialogPane());
         d.showAndWait().ifPresent(n -> {
             config.definirNome(n);
             atualizarSaudacao();

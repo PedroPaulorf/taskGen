@@ -18,7 +18,7 @@ public class Toast {
     private static final Interpolator SUAVE = Interpolator.SPLINE(0.2, 0, 0, 1);
 
     private final StackPane host;
-    private final VBox caixa = new VBox(10);
+    private final VBox caixa = new VBox(8);
     private final PauseTransition espera = new PauseTransition();
     private Runnable aoSumir;
 
@@ -27,7 +27,7 @@ public class Toast {
         caixa.getStyleClass().add("toast");
         caixa.setMaxSize(VBox.USE_PREF_SIZE, VBox.USE_PREF_SIZE);
         StackPane.setAlignment(caixa, Pos.BOTTOM_CENTER);
-        StackPane.setMargin(caixa, new Insets(0, 0, 34, 0));
+        StackPane.setMargin(caixa, new Insets(0, 0, 32, 0));
         espera.setOnFinished(e -> esconder());
         caixa.hoverProperty().addListener((o, a, hover) -> {
             if (hover) espera.pause(); else if (caixa.getParent() != null) espera.playFrom(espera.getCurrentTime());

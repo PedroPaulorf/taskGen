@@ -117,6 +117,7 @@ public class TimerTab extends Tab {
 
         Label tempo = new Label();
         tempo.getStyleClass().add("timer-tempo");
+        tempo.setMinWidth(Region.USE_PREF_SIZE); // "100:00" não vira reticências
         tempo.textProperty().bind(Bindings.createStringBinding(
                 () -> formatar(timer.segundosProperty().get()), timer.segundosProperty()));
         Label info = new Label();
@@ -155,7 +156,7 @@ public class TimerTab extends Tab {
         resetar.getStyleClass().addAll("secundario", "botao-grande");
         resetar.setOnAction(e -> timer.resetar());
 
-        HBox botoes = new HBox(14, principal, resetar);
+        HBox botoes = new HBox(16, principal, resetar);
         botoes.setAlignment(Pos.CENTER);
 
         // ---- som ----
@@ -187,7 +188,7 @@ public class TimerTab extends Tab {
             if (!volume.isValueChanging()) aplicarVolume(som, volume.getValue());
         });
         Tooltip.install(volume, new Tooltip("Volume do alerta"));
-        HBox linhaSom = new HBox(6, botaoSom, volume);
+        HBox linhaSom = new HBox(8, botaoSom, volume);
         linhaSom.setAlignment(Pos.CENTER);
         linhaSom.getStyleClass().add("linha-som");
 
@@ -209,7 +210,7 @@ public class TimerTab extends Tab {
             timer.pausarSeRodando();
             escolherTarefa.run();
         });
-        HBox acoesFoco = new HBox(10, focoMinutos, vincular, trocar);
+        HBox acoesFoco = new HBox(8, focoMinutos, vincular, trocar);
         acoesFoco.setAlignment(Pos.CENTER);
         VBox painelFoco = new VBox(4, linhaFoco, acoesFoco);
         painelFoco.setAlignment(Pos.CENTER);
@@ -237,10 +238,10 @@ public class TimerTab extends Tab {
         sessoes.aoMudar(atualizarFoco);
         atualizarFoco.run();
 
-        VBox root = new VBox(18, seletor, fases, painelFoco, anel, botoes, linhaSom);
+        VBox root = new VBox(16, seletor, fases, painelFoco, anel, botoes, linhaSom);
         root.setAlignment(Pos.CENTER);
         root.getStyleClass().add("conteudo");
-        VBox.setMargin(anel, new javafx.geometry.Insets(12, 0, 12, 0));
+        VBox.setMargin(anel, new javafx.geometry.Insets(8, 0, 8, 0));
         setContent(root);
 
         atualizarFase.run();

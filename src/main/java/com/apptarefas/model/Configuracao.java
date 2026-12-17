@@ -15,4 +15,6 @@ public class Configuracao {
     public Integer horaFimCalendario;
     public Integer metaDiariaMinutos;
     public Boolean esconderFimDeSemana;
+    /** "claro" ou "escuro". */
+    public String tema;
 }
