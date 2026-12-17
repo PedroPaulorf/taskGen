@@ -12,9 +12,11 @@ import javafx.scene.layout.Priority;
 import javafx.scene.layout.Region;
 import javafx.stage.Window;
 import javafx.util.Duration;
+import org.kordamp.ikonli.feather.Feather;
+import org.kordamp.ikonli.javafx.FontIcon;
 
 /**
- * "🎉 Sessão concluída!" — pergunta se a tarefa terminou.
+ * "Sessão concluída" — pergunta se a tarefa terminou.
  * Sem resposta em 30 s, assume "Depois". No foco livre é só um aviso com OK.
  */
 public class FimSessaoDialog extends ModalBase {
@@ -30,27 +32,27 @@ public class FimSessaoDialog extends ModalBase {
 
     /** @param tarefa null = foco livre */
     public FimSessaoDialog(Window dono, int minutos, Lembrete tarefa) {
-        super(dono, 420);
+        super(dono, 480);
         caixa.setAlignment(Pos.CENTER);
         caixa.getStyleClass().add("fim-sessao");
 
         Label titulo = new Label(tarefa != null
-                ? "🎉 Sessão concluída! " + minutos + " min de foco"
-                : "🎉 " + minutos + " min de foco");
+                ? "Sessão concluída · " + minutos + " min de foco"
+                : "Sessão concluída · " + minutos + " min de foco");
         titulo.getStyleClass().add("fim-titulo");
         titulo.setWrapText(true);
         caixa.getChildren().add(titulo);
 
         if (tarefa != null) {
-            Label pergunta = new Label("Terminou “" + EscolherTarefaDialog.semEmojiInicial(tarefa.getTitulo()) + "”?");
+            Label pergunta = new Label("Terminou “" + Textos.titulo(tarefa) + "”?");
             pergunta.getStyleClass().add("fim-pergunta");
             pergunta.setWrapText(true);
 
-            Button sim = new Button("✅ Sim, concluir");
+            Button sim = new Button("Sim, concluir", new FontIcon(Feather.CHECK));
             sim.getStyleClass().add("accent");
             sim.setDefaultButton(true);
             sim.setOnAction(e -> responder(Resposta.CONCLUIR));
-            Button mais = new Button("🔁 Mais um ciclo");
+            Button mais = new Button("Mais um ciclo", new FontIcon(Feather.REPEAT));
             mais.getStyleClass().add("secundario");
             mais.setOnAction(e -> responder(Resposta.MAIS_UM));
             Button depois = new Button("Depois");
@@ -64,15 +66,13 @@ public class FimSessaoDialog extends ModalBase {
             HBox botoes = new HBox(8, sim, mais, depois);
             caixa.getChildren().addAll(pergunta, botoes);
         } else {
-            Label texto = new Label("Bom trabalho! Faça uma pausa.");
-            texto.getStyleClass().add("fim-pergunta");
             Button ok = new Button("OK");
             ok.getStyleClass().add("accent");
             ok.setDefaultButton(true);
             ok.setCancelButton(true);
             ok.setPrefWidth(120);
             ok.setOnAction(e -> responder(Resposta.DEPOIS));
-            caixa.getChildren().addAll(texto, ok);
+            caixa.getChildren().add(ok);
         }
 
         rodape.getStyleClass().add("fim-contagem");

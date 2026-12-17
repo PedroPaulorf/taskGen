@@ -8,6 +8,7 @@ import com.apptarefas.service.SchedulerService;
 import com.apptarefas.service.SessaoService;
 import com.apptarefas.service.SomService;
 import com.apptarefas.service.TimerService;
+import com.apptarefas.view.AgendaTab;
 import com.apptarefas.view.CalendarioTab;
 import com.apptarefas.view.FluxoFoco;
 import com.apptarefas.view.PerfilTab;
@@ -15,11 +16,10 @@ import com.apptarefas.view.TecnicasTab;
 import com.apptarefas.view.Tema;
 import com.apptarefas.view.TimerTab;
 import com.apptarefas.view.Toast;
-import javafx.animation.FadeTransition;
 import javafx.application.Application;
 import javafx.beans.property.IntegerProperty;
 import javafx.beans.property.SimpleIntegerProperty;
-import javafx.geometry.Pos;
+import javafx.geometry.Insets;
 import javafx.scene.Node;
 import javafx.scene.Scene;
 import javafx.scene.control.Label;
@@ -34,7 +34,6 @@ import javafx.scene.layout.Region;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 import javafx.stage.Stage;
-import javafx.util.Duration;
 import org.kordamp.ikonli.Ikon;
 import org.kordamp.ikonli.feather.Feather;
 import org.kordamp.ikonli.javafx.FontIcon;
@@ -76,59 +75,63 @@ public class App extends Application {
         fluxo = new FluxoFoco(stage, timerService, lembretes, materias, sessoes, som, toast,
                 () -> pTimer[0].setSelected(true));
 
-        CalendarioTab agenda = new CalendarioTab(lembretes, materias, sessoes, streak, config,
+        CalendarioTab semana = new CalendarioTab(stage, lembretes, materias, sessoes, streak, config,
                 toast, fluxo::comecarDireto);
+        AgendaTab agenda = new AgendaTab(lembretes, sessoes, streak, config, semana, fluxo::comecarDireto);
         TimerTab timer = new TimerTab(timerService, sessoes, som, fluxo::escolherNoTimer);
         TecnicasTab tecnicas = new TecnicasTab(timerService.tecnicaProperty(), streak, sessoes, fluxo::usarTecnica);
         PerfilTab perfil = new PerfilTab(lembretes, sessoes, config);
 
-        ToggleButton pAgenda = pilula("Agenda", Feather.CALENDAR, agenda.getContent());
-        pTimer[0] = pilula("Timer", Feather.CLOCK, timer.getContent());
-        ToggleButton pTecnicas = pilula("Técnicas", Feather.STAR, tecnicas.getContent());
+        ToggleButton pAgenda = item("Agenda", Feather.CALENDAR, agenda.getContent());
+        pTimer[0] = item("Timer", Feather.CLOCK, timer.getContent());
+        ToggleButton pTecnicas = item("Técnicas", Feather.BOOK_OPEN, tecnicas.getContent());
 
-        // avatar com a inicial do nome: abre o Perfil (faz parte do mesmo grupo das pílulas)
-        Label inicial = new Label(PerfilTab.inicial(config.nome()));
-        inicial.getStyleClass().add("avatar");
-        config.aoMudar(() -> inicial.setText(PerfilTab.inicial(config.nome())));
+        // rodapé: as duas entradas mostram o Perfil (Configurações é uma seção dele)
+        ToggleButton pConfig = item("Configurações", Feather.SETTINGS, perfil.getContent());
+        Label inicial = new Label();
+        inicial.getStyleClass().addAll("avatar", "avatar-pequeno");
         ToggleButton pPerfil = new ToggleButton(null, inicial);
-        pPerfil.getStyleClass().add("avatar-botao");
-        pPerfil.setToggleGroup(abas);
-        pPerfil.setUserData(perfil.getContent());
-        pPerfil.setFocusTraversable(false);
-        pPerfil.setTooltip(new javafx.scene.control.Tooltip("Perfil e configurações"));
+        Runnable textoPerfil = () -> {
+            inicial.setText(PerfilTab.inicial(config.nome()));
+            pPerfil.setText(config.nome().isEmpty() ? "Perfil" : config.nome());
+        };
+        config.aoMudar(textoPerfil);
+        textoPerfil.run();
+        configurarItem(pPerfil, perfil.getContent());
 
         abas.selectedToggleProperty().addListener((o, antiga, nova) -> {
-            if (nova == null) { // sempre uma pílula ativa
+            if (nova == null) { // sempre um item ativo
                 antiga.setSelected(true);
                 return;
             }
-            mostrar((Node) nova.getUserData());
+            area.getChildren().setAll((Node) nova.getUserData());
         });
+        pConfig.setOnAction(e -> perfil.irParaConfiguracoes());
+        pPerfil.setOnAction(e -> perfil.irParaTopo());
         pAgenda.setSelected(true);
 
-        // ---- barra superior ----
+        // ---- barra lateral ----
         FontIcon iconeLogo = new FontIcon(Feather.ACTIVITY);
         iconeLogo.getStyleClass().add("logo-icone");
-        StackPane logo = new StackPane(iconeLogo);
+        Label logo = new Label("taskGen", iconeLogo);
         logo.getStyleClass().add("logo");
-        Label nome = new Label("taskGen");
-        nome.getStyleClass().add("logo-nome");
+        VBox itens = new VBox(4, pAgenda, pTimer[0], pTecnicas);
         Region espaco = new Region();
-        HBox.setHgrow(espaco, Priority.ALWAYS);
-        HBox pilulas = new HBox(8, pAgenda, pTimer[0], pTecnicas);
-        pilulas.setAlignment(Pos.CENTER_LEFT);
-        HBox.setMargin(pPerfil, new javafx.geometry.Insets(0, 0, 0, 8));
-        HBox topo = new HBox(8, logo, nome, espaco, pilulas, pPerfil);
+        VBox.setVgrow(espaco, Priority.ALWAYS);
+        VBox rodape = new VBox(pPerfil);
+        rodape.getStyleClass().add("navegacao-rodape");
+        VBox navegacao = new VBox(logo, itens, espaco, pConfig, rodape);
         if (TimerService.DEV) {
             Label dev = new Label("DEV · 25 min = 10 s");
             dev.getStyleClass().add("selo");
-            topo.getChildren().add(2, dev);
+            navegacao.getChildren().add(2, dev);
+            VBox.setMargin(dev, new Insets(16, 0, 0, 12));
         }
-        topo.setAlignment(Pos.CENTER_LEFT);
-        topo.getStyleClass().add("topo");
+        navegacao.getStyleClass().add("navegacao");
 
-        VBox.setVgrow(area, Priority.ALWAYS);
-        VBox moldura = new VBox(topo, area);
+        HBox.setHgrow(area, Priority.ALWAYS);
+        area.setMinSize(0, 0);
+        HBox moldura = new HBox(navegacao, area);
         moldura.getStyleClass().add("moldura");
         raiz.getChildren().add(moldura);
         raiz.getStyleClass().add("raiz");
@@ -139,7 +142,7 @@ public class App extends Application {
         // Ctrl+N: Criador rápido, de qualquer aba
         scene.getAccelerators().put(new KeyCodeCombination(KeyCode.N, KeyCombination.SHORTCUT_DOWN), () -> {
             pAgenda.setSelected(true);
-            agenda.abrirCriadorRapido();
+            semana.abrirCriadorRapido();
         });
         // Ctrl+Z: desfaz a última conclusão de tarefa
         scene.getAccelerators().put(new KeyCodeCombination(KeyCode.Z, KeyCombination.SHORTCUT_DOWN),
@@ -147,24 +150,23 @@ public class App extends Application {
 
         stage.setTitle("taskGen " + Versao.atual());
         stage.setScene(scene);
+        stage.setMinWidth(960);
+        stage.setMinHeight(640);
         stage.show();
     }
 
-    private ToggleButton pilula(String texto, Ikon icone, Node conteudo) {
+    private ToggleButton item(String texto, Ikon icone, Node conteudo) {
         ToggleButton b = new ToggleButton(texto, new FontIcon(icone));
-        b.getStyleClass().add("pilula");
-        b.setToggleGroup(abas);
-        b.setUserData(conteudo);
-        b.setFocusTraversable(false);
+        configurarItem(b, conteudo);
         return b;
     }
 
-    private void mostrar(Node conteudo) {
-        area.getChildren().setAll(conteudo);
-        conteudo.setOpacity(0);
-        FadeTransition f = new FadeTransition(Duration.millis(160), conteudo);
-        f.setToValue(1);
-        f.play();
+    private void configurarItem(ToggleButton b, Node conteudo) {
+        b.getStyleClass().add("navegacao-item");
+        b.setMaxWidth(Double.MAX_VALUE);
+        b.setToggleGroup(abas);
+        b.setUserData(conteudo);
+        b.setFocusTraversable(false);
     }
 
     @Override

@@ -19,34 +19,36 @@ O Java já vem dentro do pacote. Se o Windows mostrar "O Windows protegeu o comp
 
 **1. Crie suas tarefas**
 - Clique em **+ Nova tarefa** (ou **Ctrl+N**) e escolha com cliques: tipo (Prova, Estudo, Trabalho, Outro), matéria, prioridade e duração. O título é opcional.
-- O app sugere o primeiro horário livre ("📅 Sugestão: Qua 2 · 14:00–14:50") e coloca o estudo **antes da prova** da mesma matéria. Clique em **✨ Agendar**.
+- O app sugere o primeiro horário livre ("Sugestão: Qua 2 · 14:00–14:50") e coloca o estudo **antes da prova** da mesma matéria. Clique em **Agendar**.
 - Também dá para clicar num horário vazio do calendário para criar a tarefa exatamente ali.
 
 ![Nova tarefa rápida](docs/nova-tarefa.png)
 
-**2. Organize o calendário**
+**2. Organize o dia e a semana**
+- A tela inicial (**Lista**) mostra as tarefas de hoje, as sem horário e os próximos prazos. Marque a caixinha para concluir; clique na linha para editar.
+- **Semana** abre o calendário. Nele:
 - **Arraste** um bloco para outro dia ou horário (encaixa a cada 15 min).
 - **Puxe a borda de baixo** do bloco para mudar a duração.
 - **Clique** no bloco para editar ou excluir; **botão direito** marca como concluída.
 - A lista **Tarefas** (à esquerda) mostra o que não tem horário e o que é para hoje. Arraste de lá para o calendário.
 
 **3. Foque**
-- Na aba **Técnicas**, clique em **Usar** na técnica que quiser. O app mostra as **3 tarefas mais indicadas** para ela, com o motivo ("🔴 Prioridade alta", "📝 Prova de Cálculo em 2 dias", "⏳ Adiada há 4 dias"…).
-- Escolha uma (ou **Sem tarefa, só focar**) e clique em **▶ Começar**: o timer já abre rodando.
-- Atalho: nos eventos de **Estudo** do calendário, o botão **▶** começa o foco direto.
+- Na aba **Técnicas**, clique em **Usar** na técnica que quiser. O app mostra as **3 tarefas mais indicadas** para ela, com o motivo ("Prioridade alta", "Prova de Cálculo em 2 dias", "Adiada há 4 dias"…).
+- Escolha uma (ou **Sem tarefa, só focar**) e clique em **Começar**: o timer já abre rodando.
+- Atalho: nas tarefas de **Estudo** (na lista ou no calendário), o botão de play começa o foco direto.
 
 **4. Conclua**
-- No fim do bloco toca um som e o app pergunta: **✅ Sim, concluir**, **🔁 Mais um ciclo** ou **Depois** (sem resposta em 30 s, fica "Depois").
+- No fim do bloco toca um som e o app pergunta: **Sim, concluir**, **Mais um ciclo** ou **Depois** (sem resposta em 30 s, fica "Depois").
 - Ao concluir, a tarefa é riscada no calendário e aparece um aviso com **Desfazer** (ou **Ctrl+Z**) e a próxima sugestão.
 - "Foco hoje", o streak do Kaizen e as barrinhas de cada dia se atualizam na hora.
 
 **5. Acompanhe no Perfil**
-- Clique no **avatar** com sua inicial (canto superior direito).
+- Clique no seu nome, no rodapé da barra lateral.
 - Veja horas focadas, média por dia, tarefas concluídas, sua sequência de dias e um gráfico dos últimos 14 dias com a linha da meta.
 - No histórico de **Tarefas concluídas** dá para filtrar por matéria, buscar e **Reabrir** uma tarefa.
 - Em **Configurações**: seu nome, o horário do calendário (ex.: 08:00–22:00), a meta diária de foco e esconder sábado e domingo. Tudo reflete na hora na Agenda.
 
-**Dica:** clique na saudação ("Boa noite 👋") ou no lápis do Perfil para dizer como quer ser chamado.
+**Dica:** clique no lápis do Perfil para dizer como quer ser chamado.
 
 ### Atalhos
 
@@ -59,39 +61,39 @@ O Java já vem dentro do pacote. Se o Windows mostrar "O Windows protegeu o comp
 
 ## Funcionalidades
 
-- **Nova tarefa rápida** com chips, título automático ("📚 Estudo · Cálculo"), técnica automática para estudo (até 50 min → Pomodoro; mais longo → Flowtime) e horário sugerido pelo agendador:
+- **Nova tarefa rápida** com chips, título automático ("Estudo · Cálculo"), técnica automática para estudo (até 50 min → Pomodoro; mais longo → Flowtime) e horário sugerido pelo agendador:
   - prioridade Alta → o quanto antes;
   - Média → hoje, se couber;
   - Baixa → o dia mais vazio da semana.
 - **Calendário semanal** com arrastar e soltar fluido, prévia do encaixe, redimensionamento, rolagem automática, linha da hora atual e cores por tipo (Prova, Apresentação, Estudo, Lembrete).
   - mostra só o horário escolhido nas Configurações (padrão 08:00–22:00) e estica as horas para caber na tela;
-  - tarefas fora desse horário não somem: um marcador discreto ("↑ 1 antes das 08:00") no topo ou no rodapé da coluna abre a grade temporariamente;
+  - tarefas fora desse horário não somem: um marcador discreto ("1 antes das 08:00") no topo ou no rodapé da coluna abre a grade temporariamente;
   - opção de esconder sábado e domingo (5 colunas);
   - o agendador e o Criador rápido sugerem horários dentro desse intervalo.
-- **Visual limpo:** só linhas de hora cheia, cards sem borda, blocos com fundo suave na cor da tarefa e uma barra lateral na cor cheia.
+- **Visual limpo:** fundo único com linhas de 1px, ícones de linha, só horas cheias na grade, blocos com fundo suave na cor da tarefa e uma barra lateral na cor cheia.
 - **Tema claro e escuro:** troca na hora em Perfil → Configurações (fica salvo em `config.json`).
 - **Cor personalizada:** escolha uma de 4 cores (ou o padrão do tipo) no Criador rápido, na edição ou no botão direito do bloco → *Cor*. O bloco usa a cor num fundo suave com uma barra lateral na cor cheia.
 - **Menu do botão direito** em blocos e tarefas da lista: Concluir/Reabrir, Cor, Editar, Excluir.
 - **Preparação automática:** ao criar uma Prova, Apresentação ou Trabalho, o app cria as sessões de estudo antes do evento (1–3 sessões, 25 min a 1h30, começando 1–3 dias antes), em dias diferentes e sem sobrepor nada, com prévia ("Vou criar 2 sessões de estudo: Qua 14:00 e Qui 09:00").
-  - o evento mostra "📚 1/2 preparações" e, ao concluir todas, "✅ Preparado";
-  - as sessões mostram "🔗 evento" — clique para ir até ele;
+  - o evento mostra "1/2 preparações" e, ao concluir todas, "Preparado";
+  - as sessões mostram "Prepara: evento" — clique para ir até ele;
   - mover o evento oferece reagendar as sessões; excluir pergunta se elas vão junto;
   - no diálogo do evento: lista das preparações e "+ Adicionar preparação".
-- **Painel lateral:** streak do Kaizen, minutos de foco hoje com barra de meta (meta diária configurável), próxima prova ("faltam 3 dias") e lista de tarefas.
+- **Agenda do dia:** tarefas de hoje, sem horário e próximos prazos; ao lado, o mês, o foco de hoje com a meta, a sequência do Kaizen e as matérias.
 - **Perfil:** avatar, "Estudando desde…", cards de horas totais, média/dia, concluídas e sequência; técnica favorita, matéria mais estudada, melhor dia da semana e horário de mais foco; gráfico dos últimos 14 dias; histórico de concluídas agrupado por dia (Hoje, Ontem, data) com filtro, busca, "Reabrir" e "Carregar mais".
 - **Sugestão de tarefa por técnica**, com pontuação:
   - prioridade, data e provas próximas da mesma matéria;
   - tarefas em andamento;
   - regras próprias de cada técnica.
 - **Três técnicas de foco:**
-  - 🍅 **Pomodoro:** 25 min de foco e 5 de pausa; a cada 4 ciclos, pausa longa de 15 min.
-  - 🌱 **Kaizen:** meta de 5 min que sobe 1 min a cada dia seguido cumprido.
-  - 🌊 **Flowtime:** foque o quanto quiser; a pausa é proporcional (até 25 min → 5; 25–50 → 8; mais de 50 → 15).
+  - **Pomodoro:** 25 min de foco e 5 de pausa; a cada 4 ciclos, pausa longa de 15 min.
+  - **Kaizen:** meta de 5 min que sobe 1 min a cada dia seguido cumprido.
+  - **Flowtime:** foque o quanto quiser; a pausa é proporcional (até 25 min → 5; 25–50 → 8; mais de 50 → 15).
 - **Histórico de sessões:**
   - toda sessão é salva com técnica, minutos e resultado;
   - Resetar no meio registra a sessão como interrompida;
   - os cards de técnica mostram "Hoje: N sessões · X min".
-- **Alerta sonoro:** acorde de 3 notas no fim do foco e 2 notas suaves no fim da pausa, com notificação do sistema se a janela estiver em segundo plano. Na aba Timer, 🔔/🔕 liga/desliga e um slider ajusta o volume. `-Dtaskgen.silencioso=true` desliga som e notificações.
+- **Alerta sonoro:** acorde de 3 notas no fim do foco e 2 notas suaves no fim da pausa, com notificação do sistema se a janela estiver em segundo plano. Na aba Timer, o sino liga/desliga e um slider ajusta o volume. `-Dtaskgen.silencioso=true` desliga som e notificações.
 
 ## Rodar a partir do código
 

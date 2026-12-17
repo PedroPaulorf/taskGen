@@ -65,7 +65,7 @@ public class FluxoFoco {
 
     private void aoTerminarPausa() {
         Alertas.tocarFimPausa(som.volumeParaTocar());
-        if (!stage.isFocused()) Alertas.notificar("⏰ Pausa acabou", "Hora de voltar ao foco");
+        if (!stage.isFocused()) Alertas.notificar("Pausa acabou", "Hora de voltar ao foco");
     }
 
     // ---------- entradas ----------
@@ -97,7 +97,7 @@ public class FluxoFoco {
         desfazer = null;
         acao.run();
         toast.esconder();
-        Label msg = new Label("↩ Conclusão desfeita");
+        Label msg = new Label("Conclusão desfeita", Icones.de(Feather.CORNER_UP_LEFT));
         msg.getStyleClass().add("toast-texto");
         toast.mostrar(Duration.seconds(2.5), null, msg);
         return true;
@@ -149,8 +149,8 @@ public class FluxoFoco {
         Lembrete tarefa = fim.tarefa() != null && !fim.tarefa().isFeito() ? fim.tarefa() : null;
         Alertas.tocarFimFoco(som.volumeParaTocar());
         if (!stage.isFocused()) {
-            Alertas.notificar("🎉 Sessão concluída!", fim.minutos() + " min de foco"
-                    + (tarefa != null ? " em " + EscolherTarefaDialog.semEmojiInicial(tarefa.getTitulo()) : ""));
+            Alertas.notificar("Sessão concluída", fim.minutos() + " min de foco"
+                    + (tarefa != null ? " em " + Textos.titulo(tarefa) : ""));
         }
         FimSessaoDialog.Resposta resposta = new FimSessaoDialog(stage, fim.minutos(), tarefa).mostrar();
         if (tarefa == null) return;
@@ -176,7 +176,7 @@ public class FluxoFoco {
             if (timer.tarefaProperty().get() == null && !timer.rodandoProperty().get()) timer.vincular(tarefa);
         };
 
-        Label feito = new Label("Tarefa concluída ✅");
+        Label feito = new Label("Tarefa concluída", Icones.de(Feather.CHECK));
         feito.getStyleClass().add("toast-texto");
         Button botaoDesfazer = new Button("Desfazer");
         botaoDesfazer.getStyleClass().addAll("flat", "toast-acao");
@@ -191,7 +191,7 @@ public class FluxoFoco {
             return;
         }
         Lembrete prox = proxima.get().tarefa();
-        Label sugestao = new Label("Próxima sugestão: " + EscolherTarefaDialog.semEmojiInicial(prox.getTitulo()));
+        Label sugestao = new Label("Próxima sugestão: " + Textos.titulo(prox));
         sugestao.getStyleClass().add("toast-sugestao");
         sugestao.setTextOverrun(OverrunStyle.ELLIPSIS);
         sugestao.setMaxWidth(300);

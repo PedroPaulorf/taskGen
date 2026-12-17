@@ -20,6 +20,7 @@ import javafx.scene.layout.HBox;
 import javafx.scene.layout.VBox;
 import javafx.scene.control.Button;
 import javafx.stage.Window;
+import org.kordamp.ikonli.feather.Feather;
 
 import java.time.format.DateTimeFormatter;
 import java.time.format.TextStyle;
@@ -51,11 +52,11 @@ public class TarefaDialog extends Dialog<TarefaDialog.Acao> {
         prioridade.getItems().setAll(Prioridade.values());
         prioridade.setValue(existente != null ? existente.getPrioridade() : Prioridade.MEDIA);
         if (existente != null) {
-            titulo.setText(existente.getTitulo());
+            titulo.setText(Textos.titulo(existente));
             feito.setSelected(existente.isFeito());
         }
 
-        Label lQuando = new Label("🕑  " + quando);
+        Label lQuando = new Label(quando, Icones.de(Feather.CLOCK));
         lQuando.getStyleClass().add("dialog-quando");
         HBox linhaPrioridade = new HBox(8, new Label("Prioridade"), prioridade);
         linhaPrioridade.setAlignment(Pos.CENTER_LEFT);
@@ -64,7 +65,7 @@ public class TarefaDialog extends Dialog<TarefaDialog.Acao> {
         tecnica.getItems().addAll(Tecnica.values());
         tecnica.setValue(existente != null ? existente.getTecnica() : null);
         tecnica.setConverter(new StringConverter<>() {
-            @Override public String toString(Tecnica t) { return t == null ? "Nenhuma" : t.getEmoji() + " " + t.getNome(); }
+            @Override public String toString(Tecnica t) { return t == null ? "Nenhuma" : t.getNome(); }
             @Override public Tecnica fromString(String s) { return null; }
         });
         HBox linhaTecnica = new HBox(8, new Label("Técnica"), tecnica);
@@ -106,7 +107,7 @@ public class TarefaDialog extends Dialog<TarefaDialog.Acao> {
      * @param adicionar  cria mais uma sessão; devolve uma mensagem de erro ou null se deu certo
      */
     public void mostrarPreparacoes(Supplier<List<Lembrete>> vinculadas, Supplier<String> adicionar) {
-        Label rotulo = new Label("📚 Preparação");
+        Label rotulo = new Label("Preparação");
         rotulo.getStyleClass().add("pergunta-titulo");
         VBox lista = new VBox(4);
         Label aviso = new Label();
@@ -125,7 +126,8 @@ public class TarefaDialog extends Dialog<TarefaDialog.Acao> {
                         ? p.getDia().getDayOfWeek().getDisplayName(TextStyle.SHORT, PT).replace(".", "") + " "
                           + p.getDia().getDayOfMonth() + " · " + p.getInicio().format(HH_MM)
                         : "sem horário";
-                Label item = new Label((p.isFeito() ? "✅ " : "○ ") + quando + " — " + p.getDuracao() + " min");
+                Label item = new Label(quando + " — " + p.getDuracao() + " min",
+                        Icones.de(p.isFeito() ? Feather.CHECK_CIRCLE : Feather.CIRCLE));
                 item.getStyleClass().add("prep-item");
                 if (p.isFeito()) item.getStyleClass().add("feito");
                 lista.getChildren().add(item);

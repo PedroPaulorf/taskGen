@@ -80,6 +80,7 @@ public class PerfilTab {
     private final ComboBox<Integer> horaInicio = new ComboBox<>();
     private final ComboBox<Integer> horaFim = new ComboBox<>();
     private final Spinner<Integer> meta = new Spinner<>();
+    private Node configuracoes;
     private final CheckBox fimDeSemana = new CheckBox("Esconder sábado e domingo");
     private final ToggleGroup tema = new ToggleGroup();
     private final ToggleButton temaClaro = new ToggleButton("Claro");
@@ -92,7 +93,8 @@ public class PerfilTab {
         this.sessoes = sessoes;
         this.config = config;
 
-        VBox conteudo = new VBox(32, cabecalho(), cards, destaques, secaoGrafico(), secaoHistorico(), secaoConfig());
+        configuracoes = secaoConfig();
+        VBox conteudo = new VBox(32, cabecalho(), cards, destaques, secaoGrafico(), secaoHistorico(), configuracoes);
         conteudo.getStyleClass().addAll("conteudo", "perfil");
         conteudo.setMaxWidth(980);
         StackPane centro = new StackPane(conteudo);
@@ -114,6 +116,29 @@ public class PerfilTab {
 
     public Node getContent() {
         return raiz;
+    }
+
+    /** Avatar da barra lateral: abre no começo. */
+    public void irParaTopo() {
+        rolarAte(0);
+    }
+
+    /** "Configurações" da barra lateral: abre já nessa seção. */
+    public void irParaConfiguracoes() {
+        rolarAte(-1);
+    }
+
+    /** Espera o layout (a aba acabou de entrar na tela) e rola; y negativo = Configurações. */
+    private void rolarAte(double y) {
+        javafx.application.Platform.runLater(() -> {
+            if (raiz.getScene() == null) return;
+            raiz.getScene().getRoot().applyCss();
+            raiz.getScene().getRoot().layout();
+            Node conteudo = raiz.getContent();
+            double alvo = y >= 0 ? y : conteudo.sceneToLocal(configuracoes.localToScene(0, 0)).getY();
+            double max = conteudo.getLayoutBounds().getHeight() - raiz.getViewportBounds().getHeight();
+            raiz.setVvalue(max <= 0 ? 0 : Math.min(1, alvo / max));
+        });
     }
 
     // =====================================================================
@@ -338,20 +363,21 @@ public class PerfilTab {
         String n = config.nome();
         nome.setText(n.isEmpty() ? "Seu nome" : n);
         avatar.setText(inicial(n));
-        desde.setText(r.estudandoDesde() == null ? "Comece uma sessão de foco para ver seus números"
+        desde.setText(r.estudandoDesde() == null ? "Nenhuma sessão de foco ainda"
                 : "Estudando desde " + r.estudandoDesde().format(DateTimeFormatter.ofPattern("d 'de' MMMM 'de' yyyy", PT)));
 
         cards.getChildren().setAll(
-                card("⏱", "Horas totais", duracao(r.minutosTotais()), duracao(r.minutosSemana()) + " nesta semana"),
-                card("📊", "Média/dia", duracao(r.mediaPorDiaMin()),
+                card(Feather.CLOCK, "Horas totais", duracao(r.minutosTotais()), duracao(r.minutosSemana()) + " nesta semana"),
+                card(Feather.BAR_CHART_2, "Média/dia", duracao(r.mediaPorDiaMin()),
                         r.diasEstudados() + (r.diasEstudados() == 1 ? " dia estudado" : " dias estudados")),
-                card("✅", "Concluídas", String.valueOf(r.concluidasTotal()), r.concluidasSemana() + " nesta semana"),
-                card("🔥", "Sequência", r.sequenciaAtual() + (r.sequenciaAtual() == 1 ? " dia" : " dias"),
+                card(Feather.CHECK_CIRCLE, "Concluídas", String.valueOf(r.concluidasTotal()), r.concluidasSemana() + " nesta semana"),
+                card(Feather.TRENDING_UP, "Sequência", r.sequenciaAtual() + (r.sequenciaAtual() == 1 ? " dia" : " dias"),
                         "melhor: " + r.melhorSequencia() + (r.melhorSequencia() == 1 ? " dia" : " dias")));
+        cards.getChildren().get(0).getStyleClass().add("primeiro"); // sem linha à esquerda
 
         destaques.getChildren().clear();
         if (r.tecnicaMaisUsada() != null) destaques.getChildren().add(destaque("Técnica favorita",
-                r.tecnicaMaisUsada().getEmoji() + " " + r.tecnicaMaisUsada().getNome()));
+                r.tecnicaMaisUsada().getNome()));
         if (r.materiaMaisEstudada() != null) destaques.getChildren().add(destaque("Mais estudada", r.materiaMaisEstudada()));
         if (r.melhorDiaSemana() != null) destaques.getChildren().add(destaque("Melhor dia", nomeDia(r.melhorDiaSemana())));
         if (r.horaMaisFoco() != null) destaques.getChildren().add(destaque("Horário de mais foco",
@@ -411,10 +437,8 @@ public class PerfilTab {
     }
 
     private Node linha(Lembrete l) {
-        Label emoji = new Label(l.getTipo().getEmoji());
-        emoji.getStyleClass().add("historico-emoji");
-        emoji.setMinWidth(Region.USE_PREF_SIZE);
-        Label titulo = new Label(semEmojiInicial(l.getTitulo()));
+        FontIcon icone = Icones.de(l.getTipo());
+        Label titulo = new Label(Textos.titulo(l));
         titulo.getStyleClass().add("historico-titulo");
         titulo.setTextOverrun(OverrunStyle.ELLIPSIS);
         titulo.setMinWidth(0);
@@ -431,14 +455,14 @@ public class PerfilTab {
         reabrir.getStyleClass().addAll("flat", "botao-reabrir");
         reabrir.setFocusTraversable(false);
         reabrir.setOnAction(e -> lembretes.marcarFeito(l, false, LocalDateTime.now()));
-        HBox h = new HBox(16, emoji, titulo, materia, minutos, reabrir);
+        HBox h = new HBox(16, icone, titulo, materia, minutos, reabrir);
         h.setAlignment(Pos.CENTER_LEFT);
         h.getStyleClass().add("historico-linha");
         return h;
     }
 
-    private static Node card(String emoji, String rotulo, String valor, String detalhe) {
-        Label r = new Label(emoji + "  " + rotulo);
+    private static Node card(Feather icone, String rotulo, String valor, String detalhe) {
+        Label r = new Label(rotulo, Icones.de(icone));
         r.getStyleClass().add("texto-secundario");
         Label v = new Label(valor);
         v.getStyleClass().add("numero-grande");
@@ -548,11 +572,5 @@ public class PerfilTab {
     private static String nomeDia(DayOfWeek d) {
         String s = d.getDisplayName(TextStyle.FULL, PT);
         return Character.toUpperCase(s.charAt(0)) + s.substring(1);
-    }
-
-    private static String semEmojiInicial(String t) {
-        int i = 0;
-        while (i < t.length() && !Character.isLetterOrDigit(t.codePointAt(i))) i += Character.charCount(t.codePointAt(i));
-        return t.substring(i);
     }
 }

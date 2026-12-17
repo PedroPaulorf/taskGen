@@ -14,6 +14,7 @@ import javafx.geometry.Pos;
 import javafx.scene.control.Button;
 import javafx.scene.control.Hyperlink;
 import javafx.scene.control.Label;
+import javafx.scene.control.ScrollPane;
 import javafx.scene.control.Slider;
 import javafx.scene.control.Tab;
 import javafx.scene.control.Tooltip;
@@ -64,7 +65,7 @@ public class TimerTab extends Tab {
         seletor.getStyleClass().add("segmentado");
         seletor.setMaxWidth(Region.USE_PREF_SIZE);
         for (Tecnica t : Tecnica.values()) {
-            ToggleButton b = new ToggleButton(t.getEmoji() + "  " + t.getNome());
+            ToggleButton b = new ToggleButton(t.getNome(), Icones.de(t));
             b.getStyleClass().add("segmento-tecnica");
             b.setUserData(t);
             b.setToggleGroup(gTecnica);
@@ -126,7 +127,8 @@ public class TimerTab extends Tab {
         info.setTextAlignment(TextAlignment.CENTER);
         info.setMaxWidth(RAIO * 1.35);
         info.setAlignment(Pos.CENTER);
-        info.textProperty().bind(timer.infoProperty());
+        info.textProperty().bind(Bindings.createStringBinding(
+                () -> Textos.limpo(timer.infoProperty().get()), timer.infoProperty()));
         VBox centro = new VBox(2, tempo, info);
         centro.setAlignment(Pos.CENTER);
         centro.setMaxSize(RAIO * 1.6, RAIO * 1.6);
@@ -220,7 +222,7 @@ public class TimerTab extends Tab {
             boolean comTarefa = t != null;
             focandoEm.setVisible(comTarefa);
             focandoEm.setManaged(comTarefa);
-            focoTitulo.setText(comTarefa ? t.getTitulo() : "⚡ Foco livre");
+            focoTitulo.setText(comTarefa ? Textos.titulo(t) : "Foco livre");
             boolean temMateria = comTarefa && t.getMateria() != null;
             focoMateria.setText(temMateria ? t.getMateria() : "");
             focoMateria.setVisible(temMateria);
@@ -242,7 +244,13 @@ public class TimerTab extends Tab {
         root.setAlignment(Pos.CENTER);
         root.getStyleClass().add("conteudo");
         VBox.setMargin(anel, new javafx.geometry.Insets(8, 0, 8, 0));
-        setContent(root);
+        // na altura mínima da janela o timer rola em vez de empurrar o resto
+        ScrollPane rolagem = new ScrollPane(root);
+        rolagem.setFitToWidth(true);
+        rolagem.setFitToHeight(true);
+        rolagem.setHbarPolicy(ScrollPane.ScrollBarPolicy.NEVER);
+        rolagem.getStyleClass().add("lateral-scroll");
+        setContent(rolagem);
 
         atualizarFase.run();
         atualizarArco(false);

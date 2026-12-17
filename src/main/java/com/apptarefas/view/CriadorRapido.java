@@ -10,7 +10,6 @@ import com.apptarefas.service.PreparacaoService;
 import com.apptarefas.service.SchedulerService;
 import com.apptarefas.service.SchedulerService.Pedido;
 import com.apptarefas.service.SchedulerService.Sugestao;
-import javafx.animation.FadeTransition;
 import javafx.animation.Interpolator;
 import javafx.animation.KeyFrame;
 import javafx.animation.KeyValue;
@@ -82,7 +81,7 @@ public class CriadorRapido {
     private final TextField campoTitulo = new TextField();
     private final Label tecnicaLabel = new Label();
     private final Label sugestaoLabel = new Label();
-    private final Button agendar = new Button("✨ Agendar");
+    private final Button agendar = new Button("Agendar");
     private final ToggleGroup gSessoes = new ToggleGroup();
     private final ToggleGroup gDurPrep = new ToggleGroup();
     private final ToggleGroup gDiasAntes = new ToggleGroup();
@@ -130,7 +129,7 @@ public class CriadorRapido {
         // ---- perguntas ----
         FlowPane chipsTipo = new FlowPane(8, 8);
         for (TipoTarefa t : TipoTarefa.values()) {
-            chipsTipo.getChildren().add(chip(t.getEmoji() + " " + t.getNome(), t, gTipo));
+            chipsTipo.getChildren().add(chipTipo(t));
         }
         FlowPane chipsPrioridade = new FlowPane(8, 8);
         for (Prioridade p : Prioridade.values()) {
@@ -179,7 +178,7 @@ public class CriadorRapido {
         VBox pCor = new VBox(8, lCor, seletorCor);
 
         // ---- preparação (prova, apresentação, trabalho) ----
-        Label tituloPrep = new Label("📚 Preparação");
+        Label tituloPrep = new Label("Preparação");
         tituloPrep.getStyleClass().add("pergunta-titulo");
         prepLigada.setSelected(true);
         prepLigada.setFocusTraversable(false);
@@ -404,7 +403,7 @@ public class CriadorRapido {
         seletorCor.definirCorPadrao(tipo.getCor());
 
         Tecnica tecnica = SchedulerService.tecnicaPara(tipo, dur);
-        tecnicaLabel.setText("⏱ Técnica: " + SchedulerService.descreverTecnica(tecnica, dur));
+        tecnicaLabel.setText("Técnica: " + Textos.limpo(SchedulerService.descreverTecnica(tecnica, dur)));
         tecnicaLabel.setVisible(tecnica != null);
         tecnicaLabel.setManaged(tecnica != null);
 
@@ -419,15 +418,11 @@ public class CriadorRapido {
         if (sugestao == null) {
             texto = "Sem horário livre nos próximos dias";
         } else {
-            texto = "📅 " + (horarioFixo != null ? "Horário: " : "Sugestão: ") + formatar(sugestao);
-            if (sugestao.prova() != null) texto += "\n   antes da prova de " + sugestao.prova().getMateria();
+            texto = (horarioFixo != null ? "Horário: " : "Sugestão: ") + formatar(sugestao);
+            if (sugestao.prova() != null) texto += "\nantes da prova de " + sugestao.prova().getMateria();
         }
         if (!texto.equals(sugestaoLabel.getText())) {
             sugestaoLabel.setText(texto);
-            FadeTransition f = new FadeTransition(Duration.millis(180), sugestaoLabel);
-            f.setFromValue(0.3);
-            f.setToValue(1);
-            f.play();
         }
         agendar.setDisable(sugestao == null);
         atualizarPreparacao(tipo, materia, prioridade, dur);
@@ -461,14 +456,14 @@ public class CriadorRapido {
     }
 
     static String textoPrevia(List<Lembrete> sessoes, int pedidas) {
-        if (sessoes.isEmpty()) return "⚠ Nenhum horário livre antes do evento para estudar.";
+        if (sessoes.isEmpty()) return "Nenhum horário livre antes do evento para estudar.";
         String horarios = sessoes.stream().map(CriadorRapido::diaEHora).collect(Collectors.joining(", "));
         int ultima = horarios.lastIndexOf(", ");
         if (ultima >= 0) horarios = horarios.substring(0, ultima) + " e " + horarios.substring(ultima + 2);
         String texto = "Vou criar " + sessoes.size() + (sessoes.size() == 1 ? " sessão" : " sessões")
                 + " de estudo: " + horarios;
         int fora = pedidas - sessoes.size();
-        if (fora > 0) texto += "\n⚠ " + fora + (fora == 1 ? " não coube" : " não couberam") + " antes do evento.";
+        if (fora > 0) texto += "\n" + fora + (fora == 1 ? " não coube" : " não couberam") + " antes do evento.";
         return texto;
     }
 
@@ -490,8 +485,14 @@ public class CriadorRapido {
     }
 
     private static String gerarTitulo(TipoTarefa tipo, String materia) {
-        String base = tipo.getEmoji() + " " + tipo.getNome();
+        String base = tipo.getNome();
         return materia == null ? base : base + " · " + materia;
+    }
+
+    private ToggleButton chipTipo(TipoTarefa t) {
+        ToggleButton c = chip(t.getNome(), t, gTipo);
+        c.setGraphic(Icones.de(t));
+        return c;
     }
 
     static String formatar(Sugestao s) {
@@ -514,6 +515,7 @@ public class CriadorRapido {
             preps = preparacao.planejar(l, pedidas, (Integer) valor(gDurPrep), (Integer) valor(gDiasAntes),
                     lembretes.todas(), LocalDateTime.now());
         }
+        preps.forEach(p -> p.setTitulo(Textos.titulo(p)));
         resultado = new Criacao(l, preps, pedidas);
         fechar();
     }

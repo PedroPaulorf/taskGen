@@ -23,7 +23,9 @@ import javafx.animation.PauseTransition;
 import javafx.animation.KeyFrame;
 import javafx.animation.KeyValue;
 import javafx.animation.Timeline;
+import javafx.beans.property.BooleanProperty;
 import javafx.beans.property.DoubleProperty;
+import javafx.beans.property.SimpleBooleanProperty;
 import javafx.beans.property.SimpleDoubleProperty;
 import javafx.beans.value.WritableValue;
 import javafx.css.PseudoClass;
@@ -45,7 +47,6 @@ import javafx.scene.paint.Color;
 import javafx.scene.control.Label;
 import javafx.scene.control.ScrollPane;
 import javafx.scene.control.Tab;
-import javafx.scene.control.TextField;
 import javafx.scene.control.Tooltip;
 import javafx.scene.input.MouseButton;
 import javafx.scene.input.MouseEvent;
@@ -124,7 +125,9 @@ public class CalendarioTab extends Tab {
     private final VBox listaChips = new VBox(8);
     private final Pane overlay = new Pane();
     private final Label tituloSemana = new Label();
-    private final Label saudacao = new Label();
+    private final VBox cabecalhoSemana = new VBox(4);
+    private final Window dono;
+    private Runnable aoAtualizar = () -> {};
     private final ConfiguracaoService config;
     private final ObservableIntegerValue streakKaizen;
     // cards de resumo da lateral
@@ -180,10 +183,11 @@ public class CalendarioTab extends Tab {
     /**
      * @param aoComecar botão "▶ Começar" de um evento de estudo: inicia o foco nele direto
      */
-    public CalendarioTab(LembreteService service, MateriaService materias, SessaoService sessoes,
+    public CalendarioTab(Window dono, LembreteService service, MateriaService materias, SessaoService sessoes,
                          ObservableIntegerValue streakKaizen, ConfiguracaoService config, Toast toast,
                          Consumer<Lembrete> aoComecar) {
         super("Agenda");
+        this.dono = dono;
         this.toast = toast;
         this.service = service;
         this.sessoes = sessoes;
@@ -193,12 +197,8 @@ public class CalendarioTab extends Tab {
         this.config = config;
         setClosable(false);
 
-        // cabeçalho: saudação + semana (com navegação) à esquerda, legenda à direita
-        saudacao.getStyleClass().add("saudacao");
-        saudacao.setTooltip(new Tooltip("Clique para mudar seu nome"));
-        saudacao.setOnMouseClicked(e -> editarNome());
-        atualizarSaudacao();
-        tituloSemana.getStyleClass().add("subtitulo");
+        // cabeçalho da semana (a AgendaTab mostra no topo da tela): título, navegação e legenda
+        tituloSemana.getStyleClass().add("titulo-pagina");
         Button anterior = botaoNav(Feather.CHEVRON_LEFT, "Semana anterior");
         anterior.setOnAction(e -> irPara(inicioSemana.minusWeeks(1), false));
         Button hoje = new Button("Hoje");
@@ -212,17 +212,17 @@ public class CalendarioTab extends Tab {
         voltarHorario.setOnAction(e -> recolherJanela());
         voltarHorario.setVisible(false);
         voltarHorario.setManaged(false);
-        HBox linhaSemana = new HBox(4, tituloSemana, anterior, hoje, proxima, voltarHorario);
-        linhaSemana.setAlignment(Pos.CENTER_LEFT);
-        VBox textos = new VBox(2, saudacao, linhaSemana);
-        Region espacoBarra = new Region();
-        HBox.setHgrow(espacoBarra, Priority.ALWAYS);
         HBox legenda = new HBox(16, itemLegenda("Prova", "tipo-prova"),
                 itemLegenda("Apresentação", "tipo-apresentacao"),
                 itemLegenda("Estudo", "tipo-estudo"), itemLegenda("Lembrete", "tipo-lembrete"));
-        legenda.setAlignment(Pos.CENTER_RIGHT);
-        HBox barra = new HBox(textos, espacoBarra, legenda);
-        barra.setAlignment(Pos.CENTER_LEFT);
+        legenda.setAlignment(Pos.CENTER_LEFT);
+        HBox.setMargin(legenda, new javafx.geometry.Insets(0, 0, 0, 16));
+        hoje.setMinWidth(Region.USE_PREF_SIZE);
+        legenda.visibleProperty().bind(cabecalhoSemana.widthProperty().greaterThanOrEqualTo(480));
+        legenda.managedProperty().bind(legenda.visibleProperty());
+        HBox linhaSemana = new HBox(4, anterior, hoje, proxima, voltarHorario, legenda);
+        linhaSemana.setAlignment(Pos.CENTER_LEFT);
+        cabecalhoSemana.getChildren().addAll(tituloSemana, linhaSemana);
 
         // grade
         grade.getStyleClass().add("grade");
@@ -275,25 +275,18 @@ public class CalendarioTab extends Tab {
 
         criarLateral();
 
-        HBox corpo = new HBox(24, lateral, calendario);
-        VBox.setVgrow(corpo, Priority.ALWAYS);
-        VBox conteudo = new VBox(24, barra, corpo);
-        conteudo.getStyleClass().add("conteudo");
+        HBox conteudo = new HBox(lateral, calendario);
 
         overlay.setMouseTransparent(true);
         setContent(new StackPane(conteudo, overlay));
 
-        Timeline relogio = new Timeline(new KeyFrame(Duration.seconds(30), e -> {
-            atualizarLinhaAgora();
-            atualizarSaudacao();
-        }));
+        Timeline relogio = new Timeline(new KeyFrame(Duration.seconds(30), e -> atualizarLinhaAgora()));
         relogio.setCycleCount(Animation.INDEFINITE);
         relogio.play();
 
         // mudanças nas Configurações (horário, fim de semana, meta, nome) refletem na hora
         config.aoMudar(() -> {
             expandidoInicio = expandidoFim = -1;
-            atualizarSaudacao();
             blocos.clear();
             camadaBlocos.getChildren().clear();
             aplicarJanela();
@@ -309,6 +302,16 @@ public class CalendarioTab extends Tab {
         atualizar(false);
     }
 
+    /** Título da semana com a navegação: fica no topo da tela, fora do conteúdo. */
+    Node getCabecalhoSemana() {
+        return cabecalhoSemana;
+    }
+
+    /** Chamado sempre que as tarefas são redesenhadas (criar, editar, arrastar, concluir...). */
+    void aoAtualizar(Runnable ouvinte) {
+        aoAtualizar = ouvinte;
+    }
+
     private void atualizarDeFora() {
         if (arrastando != null) return; // o soltar já redesenha tudo
         atualizar(true);
@@ -320,7 +323,7 @@ public class CalendarioTab extends Tab {
 
     private void criarLateral() {
         // Kaizen
-        Label kaizenRotulo = new Label("🔥  Kaizen");
+        Label kaizenRotulo = new Label("Kaizen");
         kaizenRotulo.getStyleClass().add("info-rotulo");
         kaizenValor.getStyleClass().add("info-valor");
         Runnable textoKaizen = () -> kaizenValor.setText(streakKaizen.get() + (streakKaizen.get() == 1 ? " dia" : " dias"));
@@ -329,7 +332,7 @@ public class CalendarioTab extends Tab {
         HBox kaizen = linhaInfo(kaizenRotulo, kaizenValor);
 
         // Foco hoje
-        Label focoRotulo = new Label("⏱  Foco hoje");
+        Label focoRotulo = new Label("Foco hoje");
         focoRotulo.getStyleClass().add("info-rotulo");
         focoValor.getStyleClass().add("info-valor");
         Region focoPreenchido = new Region();
@@ -355,14 +358,7 @@ public class CalendarioTab extends Tab {
         // Tarefas
         Label titulo = new Label("TAREFAS");
         titulo.getStyleClass().add("secao-titulo");
-        Region espaco = new Region();
-        HBox.setHgrow(espaco, Priority.ALWAYS);
-        Button nova = new Button("Nova tarefa", new FontIcon(Feather.PLUS));
-        nova.getStyleClass().addAll("accent", "botao-pequeno");
-        nova.setTooltip(new Tooltip("Criador rápido (Ctrl+N)\nArraste uma tarefa para o calendário.\nBotão direito: concluir, trocar a cor e mais."));
-        nova.setOnAction(e -> abrirCriadorRapido());
-        HBox cabecalhoTarefas = new HBox(8, titulo, espaco, nova);
-        cabecalhoTarefas.setAlignment(Pos.CENTER_LEFT);
+        titulo.setTooltip(new Tooltip("Arraste uma tarefa para o calendário.\nBotão direito: concluir, trocar a cor e mais."));
 
         ScrollPane sp = new ScrollPane(listaChips);
         sp.setFitToWidth(true);
@@ -370,17 +366,17 @@ public class CalendarioTab extends Tab {
         sp.getStyleClass().add("lateral-scroll");
         VBox.setVgrow(sp, Priority.ALWAYS);
 
-        VBox tarefas = new VBox(16, cabecalhoTarefas, sp);
-        tarefas.getStyleClass().addAll("info-card", "tarefas-card");
+        VBox tarefas = new VBox(16, titulo, sp);
+        tarefas.getStyleClass().add("lateral-tarefas");
         VBox.setVgrow(tarefas, Priority.ALWAYS);
 
         VBox resumo = new VBox(24, kaizen, foco, prova);
-        resumo.getStyleClass().add("info-card");
+        resumo.getStyleClass().add("lateral-resumo");
         lateral.getChildren().addAll(resumo, tarefas);
         lateral.getStyleClass().add("lateral");
-        lateral.setMinWidth(280);
-        lateral.setPrefWidth(280);
-        lateral.setMaxWidth(280);
+        lateral.setMinWidth(240);
+        lateral.setPrefWidth(240);
+        lateral.setMaxWidth(240);
     }
 
     private static HBox linhaInfo(Label rotulo, Label valor) {
@@ -408,13 +404,6 @@ public class CalendarioTab extends Tab {
         return b;
     }
 
-    private void atualizarSaudacao() {
-        int h = LocalTime.now().getHour();
-        String s = h < 12 ? "Bom dia" : h < 18 ? "Boa tarde" : "Boa noite";
-        String nome = config.nome();
-        saudacao.setText(s + (nome.isEmpty() ? "" : ", " + nome) + " 👋");
-    }
-
     private HBox criarChip(Lembrete l) {
         CheckBox check = new CheckBox();
         check.setSelected(l.isFeito());
@@ -422,7 +411,7 @@ public class CalendarioTab extends Tab {
         Region ponto = new Region();
         ponto.getStyleClass().add("ponto");
         ponto.setStyle("-fx-background-color: " + Tema.corDe(l) + ";");
-        Label titulo = new Label(l.getTitulo());
+        Label titulo = new Label(Textos.titulo(l));
         titulo.setTextOverrun(OverrunStyle.ELLIPSIS);
         titulo.setMaxWidth(Double.MAX_VALUE);
         titulo.getStyleClass().add("chip-titulo");
@@ -467,7 +456,7 @@ public class CalendarioTab extends Tab {
         int focado = sessoes.minutosDoDia(hoje);
         focoValor.setText(formatarDuracao(focado));
         focoMeta.setText("Meta: " + formatarDuracao(meta) + (planejado > 0 ? " planejadas hoje" : ""));
-        animar(400, null, kv(focoFracao, Math.min(1, (double) focado / meta)));
+        focoFracao.set(Math.min(1, (double) focado / meta));
 
         LocalDateTime agora = LocalDateTime.now();
         proximaProva = agendados.stream()
@@ -475,13 +464,13 @@ public class CalendarioTab extends Tab {
                 .min(Comparator.comparing(Lembrete::getInicioDataHora))
                 .orElse(null);
         if (proximaProva == null) {
-            provaTitulo.setText("📝  Nenhuma prova marcada");
+            provaTitulo.setText("Nenhuma prova marcada");
             provaFalta.setText("");
             provaFalta.setManaged(false);
         } else {
             String nome = proximaProva.getMateria() != null
-                    ? "Prova de " + proximaProva.getMateria() : semEmojiInicial(proximaProva.getTitulo());
-            provaTitulo.setText("📝  " + nome);
+                    ? "Prova de " + proximaProva.getMateria() : Textos.titulo(proximaProva);
+            provaTitulo.setText(nome);
             provaFalta.setText(textoFaltam(proximaProva.getDia()));
             provaFalta.setManaged(true);
         }
@@ -498,12 +487,6 @@ public class CalendarioTab extends Tab {
         return (min / 60) + "h" + (min % 60 == 0 ? "" : String.format("%02d", min % 60));
     }
 
-    private static String semEmojiInicial(String t) {
-        int i = 0;
-        while (i < t.length() && !Character.isLetterOrDigit(t.codePointAt(i))) i += Character.charCount(t.codePointAt(i));
-        return t.substring(i);
-    }
-
     // =====================================================================
     // Atualização / layout
     // =====================================================================
@@ -514,7 +497,7 @@ public class CalendarioTab extends Tab {
         List<Lembrete> sem = tarefasDaLista();
         sem.forEach(l -> listaChips.getChildren().add(criarChip(l)));
         if (sem.isEmpty()) {
-            Label vazio = new Label("Nada pendente por hoje 🎉");
+            Label vazio = new Label("Nada pendente por hoje");
             vazio.getStyleClass().add("lista-vazia");
             vazio.setMaxWidth(Double.MAX_VALUE);
             listaChips.getChildren().add(vazio);
@@ -550,6 +533,7 @@ public class CalendarioTab extends Tab {
         feitosVistos.clear();
         service.todas().stream().filter(Lembrete::isFeito).forEach(l -> feitosVistos.add(l.getId()));
         listaPronta = true;
+        aoAtualizar.run();
     }
 
     /** Calcula a posição de cada bloco (dividindo a largura quando há sobreposição). */
@@ -743,7 +727,7 @@ public class CalendarioTab extends Tab {
             cabecalho.getChildren().add(coluna);
 
             if (antes[i] > 0) {
-                Label m = marcador("↑ " + antes[i] + " antes das " + hhmm(inicioMin),
+                Label m = marcador(Feather.ARROW_UP, antes[i] + " antes das " + hhmm(inicioMin),
                         antes[i] + (antes[i] == 1 ? " tarefa começa" : " tarefas começam") + " antes das "
                                 + hhmm(inicioMin) + ".\nClique para mostrar.",
                         () -> expandirJanela(expandirPara, fimMin));
@@ -753,7 +737,7 @@ public class CalendarioTab extends Tab {
                 cabecalho.getChildren().add(m);
             }
             if (depois[i] > 0) {
-                Label m = marcador("↓ " + depois[i] + " após as " + hhmm(fimMin),
+                Label m = marcador(Feather.ARROW_DOWN, depois[i] + " após as " + hhmm(fimMin),
                         depois[i] + (depois[i] == 1 ? " tarefa passa" : " tarefas passam") + " das "
                                 + hhmm(fimMin) + ".\nClique para mostrar.",
                         () -> expandirJanela(inicioMin, expandirAte));
@@ -791,34 +775,24 @@ public class CalendarioTab extends Tab {
         irPara(novaSemana, rolarParaAgora, null);
     }
 
-    /** Troca de semana com animação; {@code depois} roda quando a nova semana já está montada. */
+    /** Troca de semana; {@code depois} roda quando a nova semana já está montada. */
     private void irPara(LocalDate novaSemana, boolean rolarParaAgora, Runnable depois) {
         if (rolarParaAgora) rolarParaAgora();
-        int direcao = Integer.signum(novaSemana.compareTo(inicioSemana));
-        if (direcao == 0) {
+        if (novaSemana.equals(inicioSemana)) {
             if (depois != null) depois.run();
             return;
         }
 
-        animar(120, () -> {
-            inicioSemana = novaSemana;
-            if (expandidoInicio >= 0) {
-                expandidoInicio = expandidoFim = -1;
-                aplicarJanela();
-            }
-            blocos.clear();
-            camadaBlocos.getChildren().clear();
-            redesenhar();
-            atualizar(false);
-            camadaBlocos.setTranslateX(direcao * 40);
-            cabecalho.setTranslateX(direcao * 40);
-            if (depois != null) depois.run();
-            animar(220, null,
-                    kv(camadaBlocos.opacityProperty(), 1), kv(camadaBlocos.translateXProperty(), 0),
-                    kv(cabecalho.opacityProperty(), 1), kv(cabecalho.translateXProperty(), 0));
-        },
-                kv(camadaBlocos.opacityProperty(), 0), kv(camadaBlocos.translateXProperty(), -direcao * 40),
-                kv(cabecalho.opacityProperty(), 0), kv(cabecalho.translateXProperty(), -direcao * 40));
+        inicioSemana = novaSemana;
+        if (expandidoInicio >= 0) {
+            expandidoInicio = expandidoFim = -1;
+            aplicarJanela();
+        }
+        blocos.clear();
+        camadaBlocos.getChildren().clear();
+        redesenhar();
+        atualizar(false);
+        if (depois != null) depois.run();
     }
 
     private void rolarParaAgora() {
@@ -871,8 +845,9 @@ public class CalendarioTab extends Tab {
     }
 
     /** Botão direito: Concluir / Reabrir, Cor, Editar, Excluir. */
-    private ContextMenu menuDaTarefa(Lembrete l) {
-        MenuItem concluir = new MenuItem(l.isFeito() ? "↩ Reabrir" : "✓ Concluir");
+    ContextMenu menuDaTarefa(Lembrete l) {
+        MenuItem concluir = new MenuItem(l.isFeito() ? "Reabrir" : "Concluir",
+                Icones.de(l.isFeito() ? Feather.CORNER_UP_LEFT : Feather.CHECK));
         concluir.setOnAction(e -> service.marcarFeito(l, !l.isFeito(), LocalDateTime.now()));
 
         Menu cor = new Menu("Cor");
@@ -937,8 +912,8 @@ public class CalendarioTab extends Tab {
         sim.setOnAction(e -> {
             toast.esconder();
             int fora = service.reagendarPreparacoes(evento, inicioAntigo, LocalDateTime.now());
-            Label ok = new Label(fora == 0 ? "📚 Preparação reagendada"
-                    : "📚 Reagendada — " + fora + (fora == 1 ? " sessão não coube" : " sessões não couberam")
+            Label ok = new Label(fora == 0 ? "Preparação reagendada"
+                    : "Reagendada — " + fora + (fora == 1 ? " sessão não coube" : " sessões não couberam")
                     + " (estão na lista)");
             ok.getStyleClass().add("toast-texto");
             toast.mostrar(Duration.seconds(4), null, ok);
@@ -1199,10 +1174,10 @@ public class CalendarioTab extends Tab {
             Lembrete l = c.tarefa();
             if (c.pedidas() == 0) service.adicionar(l);
             else service.adicionarComPreparacoes(l, c.preparacoes());
-            focarEvento(l);
+            if (getContent().getScene() != null) focarEvento(l); // na lista não há grade para rolar
             if (c.pedidas() > 0) {
-                Label msg = new Label(c.preparacoes().isEmpty() ? "⚠ Nenhuma sessão de preparação coube antes do evento"
-                        : "📚 " + c.preparacoes().size() + (c.preparacoes().size() == 1 ? " sessão" : " sessões")
+                Label msg = new Label(c.preparacoes().isEmpty() ? "Nenhuma sessão de preparação coube antes do evento"
+                        : c.preparacoes().size() + (c.preparacoes().size() == 1 ? " sessão" : " sessões")
                         + " de preparação criada" + (c.preparacoes().size() == 1 ? "" : "s")
                         + (c.naoCouberam() > 0 ? " — " + c.naoCouberam() + " não coube" + (c.naoCouberam() == 1 ? "" : "ram") : ""));
                 msg.getStyleClass().add("toast-texto");
@@ -1211,7 +1186,7 @@ public class CalendarioTab extends Tab {
         });
     }
 
-    /** Vai até a semana do evento, rola até o horário e faz um pulso no bloco. */
+    /** Vai até a semana do evento, rola até o horário e destaca o bloco. */
     private void focarEvento(Lembrete l) {
         // evento fora do horário visível: abre a janela até ele (temporário)
         int fimEv = Math.min(l.getInicioMin() + l.getDuracao(), DIA_MIN);
@@ -1223,34 +1198,23 @@ public class CalendarioTab extends Tab {
         LocalDate semana = inicioDaSemana(l.getDia());
         if (semana.equals(inicioSemana)) {
             atualizar(true);
-            pulsar(l.getId(), 240);
+            destacar(l.getId());
         } else {
-            irPara(semana, false, () -> pulsar(l.getId(), 260));
+            irPara(semana, false, () -> destacar(l.getId()));
         }
     }
 
-    private void pulsar(String id, double atrasoMs) {
-        PauseTransition espera = new PauseTransition(Duration.millis(atrasoMs));
-        espera.setOnFinished(e -> {
-            Bloco b = blocos.get(id);
-            if (b == null) return;
-            b.toFront();
-            b.getStyleClass().add("destaque");
-            Timeline pulso = new Timeline(
-                    new KeyFrame(Duration.ZERO, kv(b.scaleXProperty(), 1), kv(b.scaleYProperty(), 1)),
-                    new KeyFrame(Duration.millis(160), kv(b.scaleXProperty(), 1.08), kv(b.scaleYProperty(), 1.08)),
-                    new KeyFrame(Duration.millis(320), kv(b.scaleXProperty(), 1), kv(b.scaleYProperty(), 1)),
-                    new KeyFrame(Duration.millis(480), kv(b.scaleXProperty(), 1.05), kv(b.scaleYProperty(), 1.05)),
-                    new KeyFrame(Duration.millis(640), kv(b.scaleXProperty(), 1), kv(b.scaleYProperty(), 1)));
-            pulso.play();
-            PauseTransition fim = new PauseTransition(Duration.millis(1600));
-            fim.setOnFinished(ev -> b.getStyleClass().remove("destaque"));
-            fim.play();
-        });
-        espera.play();
+    private void destacar(String id) {
+        Bloco b = blocos.get(id);
+        if (b == null) return;
+        b.toFront();
+        b.getStyleClass().add("destaque");
+        PauseTransition fim = new PauseTransition(Duration.millis(1600));
+        fim.setOnFinished(e -> b.getStyleClass().remove("destaque"));
+        fim.play();
     }
 
-    private void editar(Lembrete l) {
+    void editar(Lembrete l) {
         String quando = l.isAgendado()
                 ? descreverQuando(l.getDia(), l.getInicio(), l.getDuracao())
                 : "Sem horário — arraste para o calendário";
@@ -1292,6 +1256,7 @@ public class CalendarioTab extends Tab {
         final Tooltip dicaVinculo = new Tooltip();
         final Button play = new Button(null, new FontIcon(Feather.PLAY));
         final Region alca = new Region();
+        private final BooleanProperty podeComecar = new SimpleBooleanProperty();
         private boolean feitoMostrado;
         private final boolean interativo;
         Timeline anim;
@@ -1315,8 +1280,8 @@ public class CalendarioTab extends Tab {
             play.setFocusTraversable(false);
             play.setTooltip(new Tooltip("Começar foco nesta tarefa"));
             play.setOnAction(e -> aoComecar.accept(l));
-            play.setVisible(false);
-            play.setManaged(false);
+            play.visibleProperty().bind(podeComecar.and(widthProperty().greaterThanOrEqualTo(80)));
+            play.managedProperty().bind(play.visibleProperty());
             HBox topo = new HBox(4, titulo, icone, play);
             topo.setAlignment(Pos.TOP_LEFT);
             topo.setMinHeight(0);
@@ -1333,6 +1298,9 @@ public class CalendarioTab extends Tab {
             link.setOnAction(e -> service.eventoDe(l).filter(Lembrete::isAgendado).ifPresent(CalendarioTab.this::focarEvento));
             getChildren().addAll(topo, hora, prep, link, respiro, faltam);
             heightProperty().addListener(o -> ajustarHora());
+            // coluna estreita: o espaço vai para o título
+            icone.visibleProperty().bind(widthProperty().greaterThanOrEqualTo(130));
+            icone.managedProperty().bind(icone.visibleProperty());
 
             if (interativo) {
                 Rectangle clip = new Rectangle();
@@ -1392,10 +1360,8 @@ public class CalendarioTab extends Tab {
         }
 
         void atualizarVisual() {
-            titulo.setText(l.isFeito() ? "✓ " + l.getTitulo() : l.getTitulo());
-            boolean podeComecar = interativo && l.getTipo() == TipoTarefa.ESTUDO && !l.isFeito();
-            play.setVisible(podeComecar);
-            play.setManaged(podeComecar);
+            titulo.setText(Textos.titulo(l));
+            podeComecar.set(interativo && l.getTipo() == TipoTarefa.ESTUDO && !l.isFeito());
             getStyleClass().removeIf(c -> c.startsWith("tipo-"));
             getStyleClass().add(switch (l.getTipo()) {
                 case PROVA -> "tipo-prova";
@@ -1407,20 +1373,20 @@ public class CalendarioTab extends Tab {
             setStyle("-fx-background-color: " + cor + ", -fundo, " + Cores.comOpacidade(cor, 0.2) + ";"
                     + "-fx-background-insets: 0, 0 0 0 3, 0 0 0 3;"
                     + "-fx-background-radius: 6, 0 6 6 0, 0 6 6 0;");
-            icone.setText(l.getTecnica() != null ? l.getTecnica().getEmoji() : "");
+            icone.setGraphic(l.getTecnica() != null ? Icones.de(l.getTecnica()) : null);
             prep.setText("");
             if (l.getTipo().geraPreparacao()) {
                 LembreteService.ProgressoPreparo pp = service.progressoPreparo(l);
-                if (pp.preparado()) prep.setText("✅ Preparado");
-                else if (pp.total() > 0) prep.setText("📚 " + pp.feitas() + "/" + pp.total()
+                if (pp.preparado()) prep.setText("Preparado");
+                else if (pp.total() > 0) prep.setText(pp.feitas() + "/" + pp.total()
                         + (pp.total() == 1 ? " preparação" : " preparações"));
             }
-            link.setText(service.eventoDe(l).map(e -> "🔗 " + semEmojiInicial(e.getTitulo())).orElse(""));
+            link.setText(service.eventoDe(l).map(e -> "Prepara: " + Textos.titulo(e)).orElse(""));
             String dica = (prep.getText() + "\n" + link.getText()).strip();
             if (dica.isEmpty()) {
                 Tooltip.uninstall(this, dicaVinculo);
             } else {
-                dicaVinculo.setText(l.getTitulo() + "\n" + dica);
+                dicaVinculo.setText(Textos.titulo(l) + "\n" + dica);
                 Tooltip.install(this, dicaVinculo);
             }
             faltam.setText((l.getTipo() == TipoTarefa.PROVA || l.getTipo() == TipoTarefa.APRESENTACAO) && l.isAgendado() && !l.getDia().isBefore(LocalDate.now())
@@ -1551,8 +1517,8 @@ public class CalendarioTab extends Tab {
         posicionar(false, Set.of());
     }
 
-    private static Label marcador(String texto, String dica, Runnable aoClicar) {
-        Label m = new Label(texto);
+    private static Label marcador(Feather seta, String texto, String dica, Runnable aoClicar) {
+        Label m = new Label(texto, Icones.de(seta));
         m.getStyleClass().add("marcador-fora");
         m.setAlignment(Pos.CENTER);
         m.setTextOverrun(OverrunStyle.ELLIPSIS);
@@ -1601,22 +1567,8 @@ public class CalendarioTab extends Tab {
         });
     }
 
-    /** Clique na saudação: pergunta como a pessoa quer ser chamada. */
-    private void editarNome() {
-        javafx.scene.control.TextInputDialog d = new javafx.scene.control.TextInputDialog(config.nome());
-        d.initOwner(janela());
-        d.setTitle("Seu nome");
-        d.setHeaderText("Como você quer ser chamado?");
-        d.setContentText("Nome:");
-        Tema.vestir(d.getDialogPane());
-        d.showAndWait().ifPresent(n -> {
-            config.definirNome(n);
-            atualizarSaudacao();
-        });
-    }
-
     private Window janela() {
-        return getContent() != null && getContent().getScene() != null ? getContent().getScene().getWindow() : null;
+        return dono;
     }
 
     /** "Semana de 29 nov a 5 dez". */

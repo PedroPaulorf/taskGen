@@ -73,46 +73,39 @@
     -fx-font-size: 14px;
 }
 
-/* ---------- Moldura e barra superior ---------- */
-.raiz {
-    -fx-background-color: -fundo;
-}
+/* ---------- Moldura e barra lateral ---------- */
+.raiz, .moldura { -fx-background-color: -fundo; }
 
-.moldura {
-    -fx-background-color: -fundo;
-}
+.icone { -fx-icon-color: -texto; -fx-icon-size: 16; }
 
-.topo {
-    -fx-padding: 8 24;
-    -fx-background-color: -fundo;
-    -fx-border-color: transparent transparent -linhas transparent;
-    -fx-border-width: 1;
+.navegacao {
+    -fx-min-width: 220;
+    -fx-pref-width: 220;
+    -fx-max-width: 220;
+    -fx-padding: 24 16;
+    -fx-border-color: transparent -linhas transparent transparent;
 }
 
 .logo {
-    -fx-min-width: 30;
-    -fx-min-height: 30;
-    -fx-max-width: 30;
-    -fx-max-height: 30;
-    -fx-background-color: -acento;
-    -fx-background-radius: 15;
-}
-
-.logo-icone {
-    -fx-icon-color: -sobre-acento;
-    -fx-icon-size: 16;
-}
-
-.logo-nome {
+    -fx-padding: 0 0 0 12;
     -fx-font-size: 14px;
     -fx-font-family: "Poppins SemiBold";
     -fx-text-fill: -texto;
+    -fx-graphic-text-gap: 10;
 }
 
-.pilula {
-    -fx-padding: 8 16;
+.logo-icone { -fx-icon-color: -acento; -fx-icon-size: 20; }
+
+.navegacao > VBox { -fx-padding: 32 0 0 0; }
+
+.navegacao-item {
+    -fx-min-height: 44;
+    -fx-pref-height: 44;
+    -fx-padding: 0 12;
+    -fx-alignment: center-left;
     -fx-font-size: 14px;
-    -fx-graphic-text-gap: 8;
+    -fx-font-family: "Poppins";
+    -fx-graphic-text-gap: 12;
     -fx-background-color: transparent;
     -fx-background-radius: 6;
     -fx-background-insets: 0;
@@ -122,24 +115,54 @@
     -fx-cursor: hand;
 }
 
-.pilula:hover {
+.navegacao-item:hover {
     -fx-background-color: -linhas-fracas;
     -fx-text-fill: -texto;
 }
 
-.pilula:selected {
+.navegacao-item:selected {
     -fx-background-color: -item-ativo;
     -fx-text-fill: -acento;
     -fx-font-family: "Poppins Medium";
 }
 
-.pilula .ikonli-font-icon { -fx-icon-color: -texto-2; -fx-icon-size: 18; }
-.pilula:hover .ikonli-font-icon { -fx-icon-color: -texto; }
-.pilula:selected .ikonli-font-icon { -fx-icon-color: -acento; }
+.navegacao-item .ikonli-font-icon { -fx-icon-color: -texto-2; -fx-icon-size: 18; }
+.navegacao-item:hover .ikonli-font-icon { -fx-icon-color: -texto; }
+.navegacao-item:selected .ikonli-font-icon { -fx-icon-color: -acento; }
 
-.conteudo {
-    -fx-padding: 24;
+.navegacao > .navegacao-rodape {
+    -fx-padding: 4 0 0 0;
+    -fx-border-color: -linhas transparent transparent transparent;
 }
+.navegacao-rodape { -fx-translate-y: 4; }
+
+/* ---------- Páginas ---------- */
+.conteudo { -fx-padding: 24; }
+
+.pagina { -fx-padding: 40 48 24 48; }
+.pagina.estreita { -fx-padding: 32 24 24 24; }
+.secoes { -fx-padding: 0 48 16 0; }
+.estreita .secoes { -fx-padding: 0 16 16 0; }
+.pagina.compacta { -fx-padding: 40 32 24 32; }
+.compacta .secoes { -fx-padding: 0 24 16 0; }
+.compacta .coluna-direita { -fx-padding: 0 0 0 24; }
+
+.titulo-pagina {
+    -fx-font-size: 26px;
+    -fx-font-family: "Poppins SemiBold";
+    -fx-text-fill: -texto;
+}
+
+.resumo-pagina { -fx-font-size: 14px; -fx-text-fill: -texto-2; }
+
+.rotulo-secao {
+    -fx-font-size: 13px;
+    -fx-font-family: "Poppins Medium";
+    -fx-text-fill: -texto-2;
+    -fx-padding: 0 0 8 0;
+}
+
+.secao-vazia { -fx-padding: 16 0; -fx-text-fill: -texto-2; }
 
 /* ---------- Botões ---------- */
 .button, .toggle-button {
@@ -190,18 +213,116 @@
 
 .botao-pequeno .ikonli-font-icon { -fx-icon-size: 15; }
 
-/* ---------- Agenda: cabeçalho ---------- */
-.saudacao {
-    -fx-font-size: 26px;
-    -fx-font-family: "Poppins SemiBold";
-    -fx-text-fill: -texto;
+/* ---------- Agenda: lista do dia ---------- */
+.botao-topo { -fx-pref-height: 40; -fx-padding: 0 18; -fx-graphic-text-gap: 8; }
+.botao-topo .ikonli-font-icon { -fx-icon-size: 16; }
+
+.visoes {
+    -fx-pref-height: 40;
+    -fx-background-color: -linhas, -fundo;
+    -fx-background-insets: 0, 1;
+    -fx-background-radius: 6, 5;
+    -fx-padding: 1;
 }
 
-.subtitulo {
-    -fx-font-size: 13px;
+.visao {
+    -fx-pref-height: 38;
+    -fx-padding: 0 16;
+    -fx-font-size: 14px;
+    -fx-font-family: "Poppins";
+    -fx-background-color: transparent;
+    -fx-background-insets: 0;
+    -fx-border-width: 0;
     -fx-text-fill: -texto-2;
-    -fx-padding: 0 8 0 0;
+    -fx-effect: null;
+    -fx-cursor: hand;
 }
+.visao.primeira { -fx-background-radius: 5 0 0 5; }
+.visao.ultima { -fx-background-radius: 0 5 5 0; }
+.visao:hover { -fx-text-fill: -texto; }
+.visao:selected {
+    -fx-background-color: -item-ativo;
+    -fx-text-fill: -texto;
+    -fx-font-family: "Poppins Medium";
+}
+
+.linha-tarefa {
+    -fx-border-color: transparent transparent -linhas transparent;
+    -fx-cursor: hand;
+}
+.linha-tarefa:hover { -fx-background-color: -linhas-fracas; -fx-background-insets: 0 0 1 0; }
+
+.linha-barra {
+    -fx-min-width: 3;
+    -fx-max-width: 3;
+    -fx-min-height: 32;
+    -fx-max-height: 32;
+}
+
+.linha-titulo { -fx-font-size: 14px; -fx-font-family: "Poppins Medium"; -fx-text-fill: -texto; }
+.linha-detalhe { -fx-font-size: 13px; -fx-text-fill: -texto-2; }
+.linha-hora-texto { -fx-font-size: 14px; -fx-font-family: "Poppins Tabular"; }
+.prazo-falta { -fx-font-family: "Poppins Medium"; }
+.prazo-falta.urgente { -fx-text-fill: -urgente; }
+
+.linha-tarefa.feito .linha-titulo { -fx-strikethrough: true; -fx-text-fill: -texto-2; }
+.linha-tarefa.feito .linha-barra { -fx-opacity: 0.4; }
+
+/* o play só aparece com o mouse na linha (ou com o foco do teclado nele) */
+.linha-play { -fx-opacity: 0; }
+.linha-tarefa:hover .linha-play, .linha-play:focused { -fx-opacity: 1; }
+.linha-play .ikonli-font-icon, .linha-play:hover .ikonli-font-icon { -fx-icon-color: -acento; -fx-icon-size: 16; }
+
+/* ---------- Agenda: coluna da direita ---------- */
+.coluna-direita {
+    -fx-padding: 0 0 0 40;
+    -fx-border-color: transparent transparent transparent -linhas;
+    -fx-border-insets: 0 0 0 0;
+}
+.coluna-primeiro { -fx-padding: 0 0 24 0; }
+.coluna-bloco {
+    -fx-padding: 24 0;
+    -fx-border-color: -linhas transparent transparent transparent;
+}
+.coluna-rotulo { -fx-font-size: 14px; -fx-text-fill: -texto-2; }
+.coluna-valor { -fx-font-size: 14px; -fx-font-family: "Poppins Medium"; -fx-text-fill: -texto; }
+
+.mes-titulo { -fx-font-size: 14px; -fx-font-family: "Poppins Medium"; -fx-text-fill: -texto; }
+.mes-semana { -fx-font-size: 12px; -fx-text-fill: -texto-2; }
+.mes-dia {
+    -fx-font-size: 13px;
+    -fx-font-family: "Poppins Tabular";
+    -fx-text-fill: -texto;
+    -fx-alignment: center;
+    -fx-min-width: 28;
+    -fx-max-width: 28;
+    -fx-min-height: 28;
+    -fx-max-height: 28;
+    -fx-background-radius: 14;
+}
+.mes-dia.hoje {
+    -fx-background-color: -acento;
+    -fx-text-fill: -sobre-acento;
+    -fx-font-family: "Poppins Tabular SemiBold";
+}
+.mes-ponto {
+    -fx-min-width: 4;
+    -fx-max-width: 4;
+    -fx-min-height: 4;
+    -fx-max-height: 4;
+    -fx-background-radius: 2;
+}
+
+.legenda-quadrado {
+    -fx-min-width: 10;
+    -fx-max-width: 10;
+    -fx-min-height: 10;
+    -fx-max-height: 10;
+    -fx-background-radius: 2;
+}
+.legenda-materia { -fx-font-size: 13px; -fx-text-fill: -texto-2; }
+
+/* ---------- Agenda: cabeçalho da semana ---------- */
 
 .nav {
     -fx-padding: 2 8;
@@ -239,13 +360,6 @@
 .ponto.prio-alta     { -fx-background-color: -urgente; }
 
 /* ---------- Agenda: lateral ---------- */
-.info-card {
-    -fx-background-color: -fundo;
-    -fx-background-radius: 10;
-    -fx-border-color: -linhas;
-    -fx-border-radius: 10;
-    -fx-padding: 16;
-}
 
 .info-rotulo {
     -fx-font-size: 14px;
@@ -287,10 +401,13 @@
     -fx-max-height: 4;
 }
 
-.lateral { -fx-spacing: 16; }
-
-.tarefas-card { -fx-padding: 16; }
-.lateral:alvo .tarefas-card { -fx-background-color: -item-ativo; }
+.lateral { -fx-spacing: 0; -fx-padding: 0 16 0 0; }
+.lateral-resumo { -fx-padding: 0 0 24 0; }
+.lateral-tarefas {
+    -fx-padding: 24 0 0 0;
+    -fx-border-color: -linhas transparent transparent transparent;
+}
+.lateral:alvo .lateral-tarefas { -fx-background-color: -item-ativo; }
 
 .secao-titulo {
     -fx-font-size: 14px;
@@ -335,11 +452,8 @@
 
 /* ---------- Agenda: calendário ---------- */
 .calendario {
-    -fx-background-color: -fundo;
-    -fx-background-radius: 10;
-    -fx-border-color: -linhas;
-    -fx-border-radius: 10;
-    -fx-padding: 0 8 8 0;
+    -fx-border-color: transparent transparent transparent -linhas;
+    -fx-padding: 0 0 8 0;
 }
 
 .cabecalho-dias { }
@@ -378,7 +492,7 @@
 
 .coluna-hoje { -fx-background-color: -coluna-hoje; }
 
-/* tarefas fora do horário visível ("↑ 1 tarefa antes das 08:00") */
+/* tarefas fora do horário visível ("1 antes das 08:00") */
 .rodape-dias { }
 
 .marcador-fora {
@@ -418,7 +532,7 @@
     -fx-font-size: 12px;
 }
 
-.evento-icone { -fx-font-size: 12px; }
+.evento-icone .icone { -fx-icon-size: 12; -fx-icon-color: -texto-2; }
 
 .evento-hora {
     -fx-text-fill: -texto-2;
@@ -444,7 +558,9 @@
 }
 
 .evento.destaque {
-    -fx-effect: dropshadow(gaussian, -acento, 20, 0.35, 0, 0);
+    -fx-border-color: -acento;
+    -fx-border-width: 2;
+    -fx-border-radius: 6;
 }
 
 .alca { -fx-cursor: s-resize; }
@@ -520,20 +636,15 @@
 
 /* ---------- Técnicas ---------- */
 .card {
-    -fx-background-color: -fundo;
-    -fx-background-radius: 10;
-    -fx-border-color: -linhas;
-    -fx-border-radius: 10;
-    -fx-border-width: 1.5;
-    -fx-padding: 24;
+    -fx-padding: 8 32;
+    -fx-border-color: transparent transparent transparent -linhas;
 }
 
-.card:hover { -fx-background-color: -linhas-fracas; }
-.card:hover .ideal-para { -fx-background-color: -fundo; }
+.card.primeiro { -fx-border-color: transparent; }
 
-.card:ativo { -fx-border-color: -acento; }
-
-.card-emoji { -fx-font-size: 26px; }
+.card-icone { -fx-icon-size: 24; -fx-icon-color: -texto; }
+.card:ativo .card-icone { -fx-icon-color: -acento; }
+.card:ativo .card-nome { -fx-text-fill: -acento; }
 
 .card-nome {
     -fx-font-size: 18px;
@@ -547,9 +658,7 @@
 }
 
 .ideal-para {
-    -fx-padding: 8;
-    -fx-background-color: -linhas-fracas;
-    -fx-background-radius: 6;
+    -fx-padding: 8 0;
 }
 
 .ideal-rotulo { -fx-fill: -texto-2; -fx-font-size: 14px; }
@@ -852,7 +961,6 @@
     -fx-text-fill: -acento;
 }
 
-.saudacao { -fx-cursor: hand; }
 
 /* ---------- Cor personalizada ---------- */
 
@@ -920,31 +1028,20 @@
 .criador-rolagem { -fx-border-width: 0; }
 
 /* ---------- Perfil ---------- */
-.avatar-botao {
-    -fx-padding: 0;
-    -fx-background-color: transparent;
-    -fx-background-insets: 0;
-    -fx-background-radius: 20;
-    -fx-border-color: transparent;
-    -fx-border-width: 2;
-    -fx-border-radius: 20;
-    -fx-cursor: hand;
+.avatar {
+    -fx-alignment: center;
+    -fx-background-color: -linhas;
+    -fx-text-fill: -texto;
+    -fx-font-family: "Poppins SemiBold";
 }
 
-.avatar-botao:hover { -fx-border-color: -linhas; }
-.avatar-botao:selected { -fx-border-color: -acento-suave; }
-
-.avatar {
-    -fx-min-width: 36;
-    -fx-min-height: 36;
-    -fx-max-width: 36;
-    -fx-max-height: 36;
-    -fx-alignment: center;
-    -fx-background-color: -acento;
-    -fx-background-radius: 18;
-    -fx-text-fill: -sobre-acento;
-    -fx-font-size: 14px;
-    -fx-font-family: "Poppins SemiBold";
+.avatar-pequeno {
+    -fx-min-width: 28;
+    -fx-min-height: 28;
+    -fx-max-width: 28;
+    -fx-max-height: 28;
+    -fx-background-radius: 14;
+    -fx-font-size: 12px;
 }
 
 .avatar-grande {
@@ -988,12 +1085,11 @@
 .botao-icone:hover .ikonli-font-icon { -fx-icon-color: -texto; }
 
 .perfil-card {
-    -fx-background-color: -fundo;
-    -fx-background-radius: 10;
-    -fx-border-color: -linhas;
-    -fx-border-radius: 10;
-    -fx-padding: 16 24;
+    -fx-padding: 0 24;
+    -fx-border-color: transparent transparent transparent -linhas;
 }
+
+.perfil-card.primeiro { -fx-border-color: transparent; -fx-padding: 0 24 0 0; }
 
 .numero-grande {
     -fx-font-size: 26px;
@@ -1002,9 +1098,7 @@
 }
 
 .perfil-destaque {
-    -fx-background-color: -linhas-fracas;
-    -fx-background-radius: 6;
-    -fx-padding: 8 16;
+    -fx-padding: 0 24 0 0;
 }
 
 .destaque-valor {
@@ -1013,11 +1107,8 @@
 }
 
 .perfil-bloco {
-    -fx-background-color: -fundo;
-    -fx-background-radius: 10;
-    -fx-border-color: -linhas;
-    -fx-border-radius: 10;
-    -fx-padding: 24;
+    -fx-padding: 32 0 0 0;
+    -fx-border-color: -linhas transparent transparent transparent;
 }
 
 .perfil-secao {
@@ -1060,7 +1151,6 @@
 }
 
 .historico-linha:hover { -fx-background-color: -linhas-fracas; }
-.historico-emoji { -fx-font-size: 14px; }
 .historico-titulo { -fx-font-size: 13px; -fx-text-fill: -texto; }
 
 .botao-reabrir {
@@ -1071,6 +1161,19 @@
 
 .botao-reabrir:hover { -fx-text-fill: -acento; }
 .carregar-mais { -fx-text-fill: -acento; -fx-padding: 16 0 0 0; }
+
+/* ---------- Ícones dentro de outros componentes ---------- */
+.chip-opcao, .segmento-tecnica { -fx-graphic-text-gap: 8; }
+.chip-opcao .icone, .segmento-tecnica .icone { -fx-icon-size: 14; }
+.segmento-tecnica .icone { -fx-icon-color: -texto-2; }
+.segmento-tecnica:selected .icone { -fx-icon-color: -texto; }
+.chip-opcao:selected .icone { -fx-icon-color: -sobre-acento; }
+.criador-titulo { -fx-graphic-text-gap: 10; }
+.criador-titulo .icone { -fx-icon-size: 18; }
+.toast-texto, .texto-secundario, .dialog-quando, .prep-item { -fx-graphic-text-gap: 8; }
+.texto-secundario .icone, .dialog-quando .icone, .prep-item .icone { -fx-icon-size: 14; -fx-icon-color: -texto-2; }
+.marcador-fora .icone { -fx-icon-size: 12; -fx-icon-color: -texto-2; }
+.menu-tarefa .icone { -fx-icon-size: 14; }
 
 /* ---------- Horários: dígitos com a mesma largura ---------- */
 .evento-hora, .rotulo-hora, .marcador-fora, .escolha-duracao, .foco-minutos, .prep-item, .campo-horario {

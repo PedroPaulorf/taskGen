@@ -2,8 +2,6 @@ package com.apptarefas.view;
 
 import com.apptarefas.model.Tecnica;
 import com.apptarefas.service.SessaoService;
-import javafx.animation.Interpolator;
-import javafx.animation.TranslateTransition;
 import javafx.beans.property.ObjectProperty;
 import javafx.beans.value.ObservableIntegerValue;
 import javafx.css.PseudoClass;
@@ -17,7 +15,7 @@ import javafx.scene.layout.Region;
 import javafx.scene.layout.VBox;
 import javafx.scene.text.Text;
 import javafx.scene.text.TextFlow;
-import javafx.util.Duration;
+import org.kordamp.ikonli.javafx.FontIcon;
 
 import java.time.LocalDate;
 import java.util.function.Consumer;
@@ -36,7 +34,7 @@ public class TecnicasTab extends Tab {
         this.sessoes = sessoes;
         setClosable(false);
 
-        HBox cards = new HBox(24);
+        HBox cards = new HBox();
         cards.setAlignment(Pos.CENTER);
         for (Tecnica t : Tecnica.values()) {
             cards.getChildren().add(criarCard(t, atual, streakKaizen, aoUsar));
@@ -50,16 +48,17 @@ public class TecnicasTab extends Tab {
 
     private VBox criarCard(Tecnica t, ObjectProperty<Tecnica> atual, ObservableIntegerValue streak,
                            Consumer<Tecnica> aoUsar) {
-        Label emoji = new Label(t.getEmoji());
-        emoji.getStyleClass().add("card-emoji");
+        FontIcon icone = Icones.de(t);
+        icone.getStyleClass().add("card-icone");
         Region espaco = new Region();
         HBox.setHgrow(espaco, Priority.ALWAYS);
-        HBox topo = new HBox(emoji, espaco);
+        HBox topo = new HBox(icone, espaco);
         topo.setAlignment(Pos.CENTER_LEFT);
+        topo.setMinHeight(32); // com ou sem selo, os nomes ficam alinhados
         if (t == Tecnica.KAIZEN) {
             Label selo = new Label();
             selo.getStyleClass().add("selo");
-            Runnable texto = () -> selo.setText("🔥 " + streak.get() + (streak.get() == 1 ? " dia" : " dias"));
+            Runnable texto = () -> selo.setText(streak.get() + (streak.get() == 1 ? " dia" : " dias"));
             streak.addListener(o -> texto.run());
             texto.run();
             topo.getChildren().add(selo);
@@ -99,6 +98,7 @@ public class TecnicasTab extends Tab {
         VBox card = new VBox(8, topo, nome, resumo, hoje, respiro, ideal, usar);
         VBox.setMargin(ideal, new javafx.geometry.Insets(16, 0, 8, 0));
         card.getStyleClass().add("card");
+        if (t.ordinal() == 0) card.getStyleClass().add("primeiro"); // sem linha à esquerda
         card.setPrefSize(400, 340);
         card.setMinWidth(220);
         HBox.setHgrow(card, Priority.ALWAYS);
@@ -111,15 +111,6 @@ public class TecnicasTab extends Tab {
         };
         atual.addListener(o -> estado.run());
         estado.run();
-
-        // hover: o card sobe 2px
-        TranslateTransition sobe = new TranslateTransition(Duration.millis(140), card);
-        sobe.setInterpolator(Interpolator.EASE_OUT);
-        card.hoverProperty().addListener((o, a, hover) -> {
-            sobe.stop();
-            sobe.setToY(hover ? -2 : 0);
-            sobe.play();
-        });
         return card;
     }
 }

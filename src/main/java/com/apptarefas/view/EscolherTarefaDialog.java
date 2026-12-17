@@ -64,7 +64,7 @@ public class EscolherTarefaDialog extends ModalBase {
         this.lembretes = lembretes;
         this.materias = materias;
 
-        Label titulo = new Label(tecnica.getEmoji() + " " + tecnica.getNome() + " — no que você vai focar?");
+        Label titulo = new Label(tecnica.getNome() + " — no que você vai focar?", Icones.de(tecnica));
         titulo.getStyleClass().add("criador-titulo");
         titulo.setWrapText(true);
         Region espaco = new Region();
@@ -124,7 +124,7 @@ public class EscolherTarefaDialog extends ModalBase {
 
         List<Sugestao> todas = sugestoes.sugerir(tecnica, lembretes.todas(), LocalDateTime.now());
         if (todas.isEmpty()) {
-            Label vazio = new Label("Nenhuma tarefa pendente 🎉 — que tal criar uma?");
+            Label vazio = new Label("Nenhuma tarefa pendente");
             vazio.getStyleClass().add("escolha-vazio");
             vazio.setWrapText(true);
             Button nova = new Button("Nova tarefa", new FontIcon(Feather.PLUS));
@@ -135,7 +135,7 @@ public class EscolherTarefaDialog extends ModalBase {
             estado.getStyleClass().add("escolha-estado-vazio");
             corpo.getChildren().add(estado);
         } else {
-            corpo.getChildren().add(secao("✨ Sugeridas"));
+            corpo.getChildren().add(secao("Sugeridas"));
             VBox sugeridas = new VBox(8);
             for (Sugestao s : todas.subList(0, Math.min(QTD_SUGERIDAS, todas.size()))) {
                 sugeridas.getChildren().add(linha(s.tarefa(), s.motivo()));
@@ -212,20 +212,19 @@ public class EscolherTarefaDialog extends ModalBase {
         HBox conteudo = new HBox(8);
         conteudo.setAlignment(Pos.CENTER_LEFT);
         if (tarefa == null) {
-            Label icone = new Label("⚡");
+            FontIcon icone = Icones.de(Feather.ZAP);
             Label texto = new Label("Sem tarefa, só focar");
             texto.getStyleClass().add("escolha-titulo");
             conteudo.getChildren().addAll(icone, texto);
         } else {
-            Label emoji = new Label(tarefa.getTipo().getEmoji());
-            emoji.setMinWidth(Region.USE_PREF_SIZE);
-            Label titulo = new Label(semEmojiInicial(tarefa.getTitulo()));
+            FontIcon icone = Icones.de(tarefa.getTipo());
+            Label titulo = new Label(Textos.titulo(tarefa));
             titulo.getStyleClass().add("escolha-titulo");
             titulo.setTextOverrun(OverrunStyle.ELLIPSIS);
             titulo.setMinWidth(0);
             VBox textos = new VBox(2, titulo);
             if (motivo != null) {
-                Label m = new Label(motivo);
+                Label m = new Label(Textos.limpo(motivo));
                 m.getStyleClass().add("escolha-motivo");
                 textos.getChildren().add(m);
             }
@@ -236,7 +235,7 @@ public class EscolherTarefaDialog extends ModalBase {
             duracao.setMinWidth(Region.USE_PREF_SIZE);
             Region ponto = new Region();
             ponto.getStyleClass().addAll("ponto", "prio-" + tarefa.getPrioridade().name().toLowerCase(Locale.ROOT));
-            conteudo.getChildren().addAll(emoji, textos, duracao, ponto);
+            conteudo.getChildren().addAll(icone, textos, duracao, ponto);
         }
         ToggleButton b = new ToggleButton();
         b.setGraphic(conteudo);
@@ -300,11 +299,5 @@ public class EscolherTarefaDialog extends ModalBase {
     static String formatarDuracao(int min) {
         if (min < 60) return min + " min";
         return (min / 60) + "h" + (min % 60 == 0 ? "" : String.format("%02d", min % 60));
-    }
-
-    static String semEmojiInicial(String t) {
-        int i = 0;
-        while (i < t.length() && !Character.isLetterOrDigit(t.codePointAt(i))) i += Character.charCount(t.codePointAt(i));
-        return i < t.length() ? t.substring(i) : t;
     }
 }
