@@ -26,11 +26,11 @@ O Java já vem dentro do pacote. Se o Windows mostrar "O Windows protegeu o comp
 
 **2. Organize o dia e a semana**
 - A tela inicial (**Lista**) mostra as tarefas de hoje, as sem horário e os próximos prazos. Marque a caixinha para concluir; clique na linha para editar.
-- **Semana** abre o calendário. Nele:
+- **Semana**, o ícone de expandir e os dias do mini calendário abrem a semana numa janela sobre a Agenda (feche no X, com Esc ou clicando fora). Nela:
 - **Arraste** um bloco para outro dia ou horário (encaixa a cada 15 min).
 - **Puxe a borda de baixo** do bloco para mudar a duração.
 - **Clique** no bloco para editar ou excluir; **botão direito** marca como concluída.
-- A lista **Tarefas** (à esquerda) mostra o que não tem horário e o que é para hoje. Arraste de lá para o calendário.
+- A lista **Sem horário** (à esquerda) mostra o que ainda não tem horário. Arraste de lá para o calendário, ou solte nela para tirar do calendário.
 
 **3. Foque**
 - Na aba **Técnicas**, clique em **Usar** na técnica que quiser. O app mostra as **3 tarefas mais indicadas** para ela, com o motivo ("Prioridade alta", "Prova de Cálculo em 2 dias", "Adiada há 4 dias"…).
@@ -176,7 +176,7 @@ src/main/java/com/apptarefas/
 │   ├── SessaoService          # sessões, minutos do dia, streak do Kaizen
 │   ├── TimerService           # relógio das técnicas, avisa o fim de cada bloco
 │   └── MateriaService, SomService
-└── view/                      # telas: CalendarioTab, TimerTab, TecnicasTab, PerfilTab, modais, FluxoFoco
+└── view/                      # telas: AgendaTab, CalendarioTab (na JanelaSemana), TimerTab, TecnicasTab, PerfilTab, modais, FluxoFoco
 ```
 
 ## Transparência

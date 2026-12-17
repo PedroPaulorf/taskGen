@@ -48,8 +48,8 @@ import java.util.function.Consumer;
 
 /**
  * Tela inicial: as tarefas do dia em linhas, o que está sem horário e os próximos prazos; à direita,
- * o mês, o progresso e as matérias. "Semana" mostra a grade ({@link CalendarioTab}), que também
- * cuida de criar, editar e do menu de cada tarefa.
+ * o mês, o progresso e as matérias. "Semana" e o mês abrem o calendário numa janela ({@link JanelaSemana});
+ * criar, editar e o menu de cada tarefa são os da {@link CalendarioTab}.
  */
 public class AgendaTab {
 
@@ -70,10 +70,9 @@ public class AgendaTab {
     private final EstatisticasService est = new EstatisticasService();
 
     private final VBox raiz = new VBox(32);
-    private final StackPane cabecalho = new StackPane();
-    private final StackPane corpo = new StackPane();
     private final ToggleButton visaoLista = new ToggleButton("Lista");
     private final ToggleButton visaoSemana = new ToggleButton("Semana");
+    private final Consumer<LocalDate> abrirSemana;
 
     private final Label data = new Label();
     private final Label resumo = new Label();
@@ -94,11 +93,14 @@ public class AgendaTab {
     private LocalDate hoje = LocalDate.now();
 
     /**
-     * @param semana    visão da semana (grade), de onde vêm também criar, editar e o menu da tarefa
-     * @param aoComecar botão de play de uma tarefa de estudo: inicia o foco nela direto
+     * @param semana      calendário, de onde vêm criar, editar e o menu da tarefa
+     * @param abrirSemana abre o calendário na semana de um dia
+     * @param aoComecar   botão de play de uma tarefa de estudo: inicia o foco nela direto
      */
     public AgendaTab(LembreteService lembretes, SessaoService sessoes, ObservableIntegerValue streakKaizen,
-                     ConfiguracaoService config, CalendarioTab semana, Consumer<Lembrete> aoComecar) {
+                     ConfiguracaoService config, CalendarioTab semana, Consumer<LocalDate> abrirSemana,
+                     Consumer<Lembrete> aoComecar) {
+        this.abrirSemana = abrirSemana;
         this.lembretes = lembretes;
         this.sessoes = sessoes;
         this.streakKaizen = streakKaizen;
@@ -112,26 +114,24 @@ public class AgendaTab {
         textos.setMinWidth(0);
         secoes.getStyleClass().add("secoes");
 
-        cabecalho.setAlignment(Pos.CENTER_LEFT);
-        cabecalho.setMinWidth(0);
-        HBox.setHgrow(cabecalho, Priority.ALWAYS);
+        textos.setAlignment(Pos.CENTER_LEFT);
+        HBox.setHgrow(textos, Priority.ALWAYS);
         Button nova = new Button("Nova tarefa", new FontIcon(Feather.PLUS));
         nova.getStyleClass().addAll("accent", "botao-topo");
         nova.setTooltip(new Tooltip("Criador rápido (Ctrl+N)"));
         nova.setMinWidth(Region.USE_PREF_SIZE);
         nova.setOnAction(e -> semana.abrirCriadorRapido());
-        HBox topo = new HBox(12, cabecalho, seletorDeVisao(), nova);
+        HBox topo = new HBox(12, textos, seletorDeVisao(), nova);
         topo.setAlignment(Pos.CENTER_LEFT);
         topo.setMinHeight(Region.USE_PREF_SIZE); // o resumo pode ocupar duas linhas
 
-        VBox.setVgrow(corpo, Priority.ALWAYS);
+        VBox.setVgrow(lista, Priority.ALWAYS);
         raiz.getStyleClass().add("pagina");
-        raiz.getChildren().addAll(topo, corpo);
+        raiz.getChildren().addAll(topo, lista);
         montarLista();
 
         semana.aoAtualizar(this::atualizar);
         atualizar();
-        mostrarVisao(visaoLista);
 
         // virou o dia com o app aberto: refaz "hoje", "amanhã" e o mês
         Timeline relogio = new Timeline(new KeyFrame(Duration.seconds(30), e -> {
@@ -155,8 +155,14 @@ public class AgendaTab {
             b.getStyleClass().add("visao");
             b.setToggleGroup(grupo);
             b.setMinWidth(Region.USE_PREF_SIZE);
-            b.setOnAction(e -> mostrarVisao(b));
         }
+        // a lista está sempre por baixo: "Semana" só abre a janela
+        visaoLista.setSelected(true);
+        visaoLista.setOnAction(e -> visaoLista.setSelected(true));
+        visaoSemana.setOnAction(e -> {
+            visaoLista.setSelected(true);
+            abrirSemana.accept(hoje);
+        });
         visaoLista.getStyleClass().add("primeira");
         visaoSemana.getStyleClass().add("ultima");
         HBox h = new HBox(visaoLista, visaoSemana);
@@ -164,13 +170,6 @@ public class AgendaTab {
         h.setMaxHeight(Region.USE_PREF_SIZE);
         h.setMinWidth(Region.USE_PREF_SIZE);
         return h;
-    }
-
-    private void mostrarVisao(ToggleButton visao) {
-        visao.setSelected(true); // sempre uma marcada
-        boolean grade = visao == visaoSemana;
-        cabecalho.getChildren().setAll(grade ? semana.getCabecalhoSemana() : textos);
-        corpo.getChildren().setAll(grade ? semana.getContent() : lista);
     }
 
     private void montarLista() {
@@ -211,7 +210,7 @@ public class AgendaTab {
         Region espaco = new Region();
         HBox.setHgrow(espaco, Priority.ALWAYS);
         Button expandir = botaoIcone(Feather.MAXIMIZE_2, "Ver a semana");
-        expandir.setOnAction(e -> mostrarVisao(visaoSemana));
+        expandir.setOnAction(e -> abrirSemana.accept(hoje));
         Button anterior = botaoIcone(Feather.CHEVRON_LEFT, "Mês anterior");
         anterior.setOnAction(e -> irParaMes(mes.minusMonths(1)));
         Button proximo = botaoIcone(Feather.CHEVRON_RIGHT, "Próximo mês");
@@ -284,11 +283,7 @@ public class AgendaTab {
                 .filter(l -> l.getDia().equals(hoje))
                 .sorted(Comparator.comparing(Lembrete::getInicio))
                 .toList();
-        // as concluídas sem horário só ficam na lista no dia em que foram concluídas
-        List<Lembrete> semHorario = lembretes.semHorario().stream()
-                .filter(l -> !l.isFeito()
-                        || l.getConcluidaEm() != null && l.getConcluidaEm().toLocalDate().equals(hoje))
-                .toList();
+        List<Lembrete> semHorario = CalendarioTab.semHorario(lembretes, hoje);
         List<Lembrete> prazos = lembretes.agendados().stream()
                 .filter(l -> l.getTipo().geraPreparacao() && !l.isFeito() && l.getDia().isAfter(hoje))
                 .sorted(Comparator.comparing(Lembrete::getInicioDataHora))
@@ -458,6 +453,8 @@ public class AgendaTab {
             VBox celula = new VBox(2, numero, ponto);
             celula.setAlignment(Pos.TOP_CENTER);
             celula.setMinHeight(38);
+            celula.getStyleClass().add("mes-celula");
+            celula.setOnMouseClicked(e -> abrirSemana.accept(dia));
             int pos = desloca + n - 1;
             mesGrade.add(celula, pos % 7, 1 + pos / 7);
         }

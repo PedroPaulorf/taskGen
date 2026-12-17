@@ -11,6 +11,7 @@ import com.apptarefas.service.TimerService;
 import com.apptarefas.view.AgendaTab;
 import com.apptarefas.view.CalendarioTab;
 import com.apptarefas.view.FluxoFoco;
+import com.apptarefas.view.JanelaSemana;
 import com.apptarefas.view.PerfilTab;
 import com.apptarefas.view.TecnicasTab;
 import com.apptarefas.view.Tema;
@@ -75,9 +76,12 @@ public class App extends Application {
         fluxo = new FluxoFoco(stage, timerService, lembretes, materias, sessoes, som, toast,
                 () -> pTimer[0].setSelected(true));
 
-        CalendarioTab semana = new CalendarioTab(stage, lembretes, materias, sessoes, streak, config,
+        CalendarioTab semana = new CalendarioTab(stage, lembretes, materias, sessoes, config,
                 toast, fluxo::comecarDireto);
-        AgendaTab agenda = new AgendaTab(lembretes, sessoes, streak, config, semana, fluxo::comecarDireto);
+        HBox moldura = new HBox();
+        JanelaSemana janelaSemana = new JanelaSemana(raiz, moldura, semana);
+        AgendaTab agenda = new AgendaTab(lembretes, sessoes, streak, config, semana, janelaSemana::abrir,
+                fluxo::comecarDireto);
         TimerTab timer = new TimerTab(timerService, sessoes, som, fluxo::escolherNoTimer);
         TecnicasTab tecnicas = new TecnicasTab(timerService.tecnicaProperty(), streak, sessoes, fluxo::usarTecnica);
         PerfilTab perfil = new PerfilTab(lembretes, sessoes, config);
@@ -104,6 +108,7 @@ public class App extends Application {
                 antiga.setSelected(true);
                 return;
             }
+            janelaSemana.fechar(); // ex.: "Começar" num bloco leva ao Timer
             area.getChildren().setAll((Node) nova.getUserData());
         });
         pConfig.setOnAction(e -> perfil.irParaConfiguracoes());
@@ -131,7 +136,7 @@ public class App extends Application {
 
         HBox.setHgrow(area, Priority.ALWAYS);
         area.setMinSize(0, 0);
-        HBox moldura = new HBox(navegacao, area);
+        moldura.getChildren().addAll(navegacao, area);
         moldura.getStyleClass().add("moldura");
         raiz.getChildren().add(moldura);
         raiz.getStyleClass().add("raiz");

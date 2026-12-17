@@ -265,7 +265,8 @@
 .prazo-falta { -fx-font-family: "Poppins Medium"; }
 .prazo-falta.urgente { -fx-text-fill: -urgente; }
 
-.linha-tarefa.feito .linha-titulo { -fx-strikethrough: true; -fx-text-fill: -texto-2; }
+.linha-tarefa.feito .linha-titulo { -fx-text-fill: -texto-2; }
+.linha-tarefa.feito .linha-titulo .text { -fx-strikethrough: true; }
 .linha-tarefa.feito .linha-barra { -fx-opacity: 0.4; }
 
 /* o play só aparece com o mouse na linha (ou com o foco do teclado nele) */
@@ -305,6 +306,9 @@
     -fx-text-fill: -sobre-acento;
     -fx-font-family: "Poppins Tabular SemiBold";
 }
+.mes-celula { -fx-cursor: hand; }
+.mes-celula:hover .mes-dia { -fx-background-color: -linhas-fracas; }
+.mes-celula:hover .mes-dia.hoje { -fx-background-color: -acento-hover; }
 .mes-ponto {
     -fx-min-width: 4;
     -fx-max-width: 4;
@@ -325,8 +329,11 @@
 /* ---------- Agenda: cabeçalho da semana ---------- */
 
 .nav {
-    -fx-padding: 2 8;
-    -fx-background-radius: 6;
+    -fx-pref-height: 34;
+    -fx-min-height: 34;
+    -fx-padding: 0 12;
+    -fx-font-size: 14px;
+    -fx-font-family: "Poppins";
 }
 
 .nav .ikonli-font-icon { -fx-icon-color: -texto-2; -fx-icon-size: 16; }
@@ -339,10 +346,6 @@
     -fx-background-radius: 6;
 }
 
-.legenda-texto {
-    -fx-font-size: 12px;
-    -fx-text-fill: -texto-2;
-}
 
 .ponto {
     -fx-min-width: 9;
@@ -361,19 +364,8 @@
 
 /* ---------- Agenda: lateral ---------- */
 
-.info-rotulo {
-    -fx-font-size: 14px;
-    -fx-text-fill: -texto;
-}
 
-.info-valor {
-    -fx-font-size: 14px;
-    -fx-font-family: "Poppins SemiBold";
-    -fx-text-fill: -texto;
-}
 
-.card-prova { -fx-cursor: hand; }
-.card-prova:hover .info-rotulo { -fx-text-fill: -urgente; }
 
 .texto-alerta {
     -fx-font-size: 14px;
@@ -401,13 +393,38 @@
     -fx-max-height: 4;
 }
 
-.lateral { -fx-spacing: 0; -fx-padding: 0 16 0 0; }
-.lateral-resumo { -fx-padding: 0 0 24 0; }
-.lateral-tarefas {
-    -fx-padding: 24 0 0 0;
-    -fx-border-color: -linhas transparent transparent transparent;
+.lateral {
+    -fx-padding: 20 16 16 16;
+    -fx-border-color: transparent -linhas transparent transparent;
 }
-.lateral:alvo .lateral-tarefas { -fx-background-color: -item-ativo; }
+
+.lateral:alvo { -fx-background-color: -item-ativo; }
+.linha-arrastavel {
+    -fx-min-height: 56;
+    -fx-border-color: transparent transparent -linhas transparent;
+    -fx-cursor: open-hand;
+}
+.linha-arrastavel:hover { -fx-background-color: -linhas-fracas; -fx-background-insets: 0 0 1 0; }
+.linha-arrastavel.feito .linha-titulo { -fx-text-fill: -texto-2; }
+.linha-arrastavel.feito .linha-titulo .text { -fx-strikethrough: true; }
+
+/* ---------- Calendário em janela flutuante ---------- */
+.janela-escuro { -fx-background-color: rgba(0, 0, 0, 0.4); }
+.janela-semana {
+    -fx-background-color: -linhas, -fundo;
+    -fx-background-insets: 0, 1;
+    -fx-background-radius: 10, 9;
+    -fx-padding: 1;
+}
+.janela-topo {
+    -fx-min-height: 64;
+    -fx-padding: 0 16 0 24;
+    -fx-alignment: center-left;
+    -fx-border-color: transparent transparent -linhas transparent;
+}
+.janela-titulo { -fx-font-size: 18px; -fx-font-family: "Poppins SemiBold"; -fx-text-fill: -texto; }
+.janela-dica { -fx-font-size: 13px; -fx-text-fill: -texto-2; }
+.janela-fechar .ikonli-font-icon { -fx-icon-size: 18; -fx-icon-color: -texto; }
 
 .secao-titulo {
     -fx-font-size: 14px;
@@ -425,24 +442,9 @@
     -fx-border-width: 0;
 }
 
-.chip {
-    -fx-padding: 8 16;
-    -fx-background-color: -linhas-fracas;
-    -fx-background-radius: 6;
-    -fx-cursor: open-hand;
-}
 
-.chip:hover { -fx-background-color: -linhas; }
 
-.chip-titulo {
-    -fx-font-size: 13px;
-    -fx-text-fill: -texto;
-}
 
-.chip.feito .chip-titulo {
-    -fx-strikethrough: true;
-    -fx-text-fill: -texto-2;
-}
 
 .lista-vazia {
     -fx-padding: 16 8;
@@ -452,30 +454,29 @@
 
 /* ---------- Agenda: calendário ---------- */
 .calendario {
-    -fx-border-color: transparent transparent transparent -linhas;
-    -fx-padding: 0 0 8 0;
+    -fx-padding: 0 4 4 0;
 }
 
-.cabecalho-dias { }
+.cabecalho-dias { -fx-border-color: transparent transparent -linhas transparent; }
 
 .dia-nome {
-    -fx-font-size: 12px;
-    -fx-font-family: "Poppins SemiBold";
+    -fx-font-size: 13px;
     -fx-text-fill: -texto-2;
 }
 
 .dia-numero {
-    -fx-font-size: 14px;
-    -fx-font-family: "Poppins SemiBold";
+    -fx-font-size: 13px;
+    -fx-font-family: "Poppins Medium";
     -fx-text-fill: -texto;
-    -fx-min-width: 32;
-    -fx-min-height: 32;
-    -fx-max-width: 32;
-    -fx-max-height: 32;
+    -fx-min-width: 26;
+    -fx-min-height: 26;
+    -fx-max-width: 26;
+    -fx-max-height: 26;
     -fx-alignment: center;
-    -fx-background-radius: 16;
+    -fx-background-radius: 13;
 }
 
+.dia-nome.hoje { -fx-font-family: "Poppins SemiBold"; -fx-text-fill: -acento; }
 .dia-numero.hoje {
     -fx-background-color: -acento;
     -fx-text-fill: -sobre-acento;
@@ -483,7 +484,9 @@
 
 .grade { -fx-background-color: transparent; }
 
-.linha-hora { -fx-stroke: -linhas; -fx-stroke-width: 1; }
+.linha-hora { -fx-background-color: -linhas; }
+.linha-dia { -fx-background-color: -linhas-fracas; }
+.separador-dia { -fx-background-color: -linhas; }
 
 .rotulo-hora {
     -fx-font-size: 12px;
@@ -519,12 +522,16 @@
 
 /* ---------- Eventos ---------- */
 .evento {
-    -fx-padding: 4 8 4 11;
+    -fx-padding: 2 8 2 11;
     -fx-background-radius: 6;
     -fx-cursor: hand;
 }
 
-.evento:hover { -fx-opacity: 0.9; }
+/* bloco curto: só o título, centralizado numa linha */
+.evento.curto { -fx-padding: 0 8 0 11; -fx-alignment: center-left; }
+.evento-titulo .icone { -fx-icon-size: 12; }
+.evento-titulo { -fx-graphic-text-gap: 4; }
+
 
 .evento-titulo {
     -fx-text-fill: -texto;
@@ -546,7 +553,7 @@
 }
 
 .evento.feito { -fx-opacity: 0.5; }
-.evento.feito .evento-titulo { -fx-strikethrough: true; }
+.evento.feito .evento-titulo .text { -fx-strikethrough: true; }
 
 .evento.proxy {
     -fx-cursor: closed-hand;
@@ -792,7 +799,6 @@
     -fx-stroke-width: 1.6;
 }
 
-.chip .risco { -fx-stroke: -texto-2; }
 
 .evento-play {
     -fx-padding: 2 8;
@@ -1174,6 +1180,16 @@
 .texto-secundario .icone, .dialog-quando .icone, .prep-item .icone { -fx-icon-size: 14; -fx-icon-color: -texto-2; }
 .marcador-fora .icone { -fx-icon-size: 12; -fx-icon-color: -texto-2; }
 .menu-tarefa .icone { -fx-icon-size: 14; }
+
+/* ---------- Barra de rolagem fina (6px) ---------- */
+.scroll-bar { -fx-background-color: transparent; -fx-padding: 0; }
+.scroll-bar:vertical { -fx-pref-width: 6; -fx-min-width: 6; -fx-max-width: 6; }
+.scroll-bar:horizontal { -fx-pref-height: 6; -fx-min-height: 6; -fx-max-height: 6; }
+.scroll-bar > .track, .scroll-bar > .track-background { -fx-background-color: transparent; -fx-border-color: transparent; }
+.scroll-bar > .thumb { -fx-background-color: -linhas; -fx-background-insets: 0; -fx-background-radius: 3; }
+.scroll-bar > .thumb:hover, .scroll-bar > .thumb:pressed { -fx-background-color: -texto-2; }
+.scroll-bar > .increment-button, .scroll-bar > .decrement-button { -fx-padding: 0; -fx-pref-width: 0; -fx-pref-height: 0; }
+.scroll-bar > .increment-button > .increment-arrow, .scroll-bar > .decrement-button > .decrement-arrow { -fx-padding: 0; -fx-shape: null; }
 
 /* ---------- Horários: dígitos com a mesma largura ---------- */
 .evento-hora, .rotulo-hora, .marcador-fora, .escolha-duracao, .foco-minutos, .prep-item, .campo-horario {
