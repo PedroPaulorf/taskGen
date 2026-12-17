@@ -186,12 +186,17 @@ public class TimerTab extends Tab {
         Runnable desenharSino = () -> sino.mostrar(som.ligado() ? volume.getValue() : 0);
         volume.valueProperty().addListener(o -> desenharSino.run());
         desenharSino.run();
-        botaoSom.setOnAction(e -> {
-            som.definirLigado(!som.ligado());
+        Runnable atualizarSom = () -> {
             desenharSino.run();
             volume.setDisable(!som.ligado());
             textoSom.run();
+        };
+        botaoSom.setOnAction(e -> {
+            som.definirLigado(!som.ligado());
+            atualizarSom.run();
         });
+        // ao abrir a tela: o som também muda nas Configurações
+        botaoSom.sceneProperty().addListener(o -> atualizarSom.run());
         // grava e toca uma amostra só ao soltar o controle (não a cada pixel arrastado)
         volume.valueChangingProperty().addListener((o, antes, mudando) -> {
             if (!mudando) aplicarVolume(som, volume.getValue());

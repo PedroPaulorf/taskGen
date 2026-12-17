@@ -16,6 +16,8 @@
     -sobre-acento: #FFFFFF;
     -hora-atual: #DC2626;
     /* derivadas */
+    -acento-inverso: #5EC4B6; /* acento e texto-2 sobre o aviso, que tem as cores invertidas */
+    -texto-2-inverso: #A8A29E;
     -acento-suave: rgba(15, 118, 110, 0.4);
     -coluna-hoje: rgba(15, 118, 110, 0.04);
     -sombra: rgba(28, 25, 23, 0.18);
@@ -34,6 +36,8 @@
     -sobre-acento: #08201C;
     -hora-atual: #F87171;
     /* derivadas */
+    -acento-inverso: #0F766E;
+    -texto-2-inverso: #57534E;
     -acento-suave: rgba(43, 165, 151, 0.4);
     -coluna-hoje: rgba(43, 165, 151, 0.05);
     -sombra: rgba(0, 0, 0, 0.5);
@@ -669,7 +673,17 @@
     -fx-background-color: -fundo;
 }
 
-.dialog-pane:no-header > .content { -fx-padding: 16 16 0 16; }
+.modal-dialogo {
+    -fx-background-color: -linhas, -fundo;
+    -fx-background-insets: 0, 1;
+    -fx-background-radius: 10, 9;
+}
+.modal-dialogo:no-header > .content { -fx-padding: 24 24 0 24; }
+.modal-dialogo > .button-bar > .container { -fx-padding: 24; }
+.modal-dialogo .botao-excluir { -fx-text-fill: -urgente; }
+.dialog-rotulo { -fx-min-width: 88; -fx-font-size: 14px; -fx-text-fill: -texto-2; }
+.dialog-acao { -fx-padding: 4 0; -fx-font-size: 13px; -fx-text-fill: -acento; }
+.dialog-acao:hover { -fx-text-fill: -acento-hover; }
 
 .dialog-titulo { -fx-font-size: 14px; }
 .dialog-quando { -fx-text-fill: -texto-2; }
@@ -681,7 +695,6 @@
     -fx-border-color: -linhas;
     -fx-border-radius: 10;
     -fx-padding: 24;
-    -fx-effect: dropshadow(gaussian, -sombra, 24, 0, 0, 8);
 }
 
 .criador-titulo {
@@ -696,15 +709,13 @@
 }
 
 .pergunta {
-    -fx-padding: 8 8;
     -fx-background-radius: 6;
 }
 
-.pergunta:focused { -fx-background-color: -item-ativo; }
 
 .pergunta-titulo {
-    -fx-font-size: 12px;
-    -fx-font-family: "Poppins SemiBold";
+    -fx-font-size: 13px;
+    -fx-font-family: "Poppins Medium";
     -fx-text-fill: -texto-2;
 }
 
@@ -712,33 +723,32 @@
 
 .chip-opcao {
     -fx-font-size: 13px;
-    -fx-padding: 8 16;
-    -fx-background-color: -linhas-fracas;
+    -fx-font-family: "Poppins";
+    -fx-padding: 7 14;
+    -fx-background-color: transparent;
     -fx-background-radius: 6;
     -fx-background-insets: 0;
-    -fx-border-color: transparent;
+    -fx-border-color: -linhas;
+    -fx-border-width: 1;
     -fx-border-radius: 6;
     -fx-text-fill: -texto;
     -fx-effect: null;
     -fx-cursor: hand;
 }
 
-.chip-opcao:hover { -fx-background-color: -linhas; }
-
-.chip-opcao:selected {
-    -fx-background-color: -acento;
-    -fx-border-color: -acento;
-    -fx-text-fill: -sobre-acento;
-    -fx-font-family: "Poppins SemiBold";
+.chip-opcao:hover {
+    -fx-background-color: -linhas-fracas;
 }
 
-.chip-opcao.prio-baixa:selected { -fx-background-color: -materia-verde; -fx-border-color: -materia-verde; -fx-text-fill: #1C1917; }
-.chip-opcao.prio-media:selected { -fx-background-color: -materia-azul; -fx-border-color: -materia-azul; -fx-text-fill: #1C1917; }
-.chip-opcao.prio-alta:selected  { -fx-background-color: -urgente; -fx-border-color: -urgente; }
+.chip-opcao:selected {
+    -fx-background-color: -item-ativo;
+    -fx-border-color: -acento-suave;
+    -fx-text-fill: -acento;
+    -fx-font-family: "Poppins Medium";
+}
+
 
 .chip-novo {
-    -fx-background-color: transparent;
-    -fx-border-style: segments(4, 3);
     -fx-text-fill: -texto-2;
 }
 
@@ -749,9 +759,8 @@
 }
 
 .criador-resumo {
-    -fx-padding: 8 16;
-    -fx-background-color: -item-ativo;
-    -fx-background-radius: 6;
+    -fx-padding: 16 0 0 0;
+    -fx-border-color: -linhas transparent transparent transparent;
 }
 
 .criador-sugestao {
@@ -761,7 +770,7 @@
 }
 
 .criador-tecnica {
-    -fx-font-size: 12px;
+    -fx-font-size: 13px;
     -fx-text-fill: -texto-2;
 }
 
@@ -811,22 +820,24 @@
 
 /* Modal "Escolher tarefa" */
 .escolha-linha {
-    -fx-padding: 8 16;
+    -fx-min-height: 52;
+    -fx-padding: 6 12;
     -fx-alignment: center-left;
-    -fx-background-color: -fundo;
+    -fx-background-color: transparent;
     -fx-background-radius: 6;
     -fx-background-insets: 0;
-    -fx-border-color: -linhas;
+    -fx-border-color: transparent;
     -fx-border-radius: 6;
     -fx-effect: null;
     -fx-cursor: hand;
 }
 
-.escolha-linha:hover { -fx-border-color: -acento; }
+.escolha-linha:hover {
+    -fx-background-color: -linhas-fracas;
+}
 
 .escolha-linha:selected {
     -fx-background-color: -item-ativo;
-    -fx-border-color: -acento;
 }
 
 .escolha-titulo {
@@ -834,22 +845,25 @@
     -fx-text-fill: -texto;
 }
 
-.escolha-linha:selected .escolha-titulo { -fx-font-family: "Poppins SemiBold"; }
-
-.escolha-motivo {
-    -fx-font-size: 12px;
+.escolha-linha:selected .escolha-titulo {
+    -fx-font-family: "Poppins Medium";
     -fx-text-fill: -acento;
 }
 
+.escolha-motivo {
+    -fx-font-size: 13px;
+    -fx-text-fill: -texto-2;
+}
+
 .escolha-duracao {
-    -fx-font-size: 12px;
+    -fx-font-size: 13px;
     -fx-text-fill: -texto-2;
 }
 
 .escolha-outras {
     -fx-padding: 4 2;
-    -fx-font-size: 12px;
-    -fx-font-family: "Poppins SemiBold";
+    -fx-font-size: 13px;
+    -fx-font-family: "Poppins Medium";
     -fx-text-fill: -texto-2;
     -fx-graphic-text-gap: 8;
 }
@@ -865,17 +879,10 @@
 }
 
 /* Modal de fim de sessão */
-.fim-titulo {
-    -fx-font-size: 18px;
-    -fx-font-family: "Poppins SemiBold";
-    -fx-text-fill: -texto;
-    -fx-text-alignment: center;
-}
 
 .fim-pergunta {
     -fx-font-size: 14px;
     -fx-text-fill: -texto-2;
-    -fx-text-alignment: center;
 }
 
 .fim-contagem {
@@ -885,30 +892,31 @@
 
 /* Toast */
 .toast {
-    -fx-background-color: -fundo;
+    -fx-background-color: -texto;
     -fx-background-radius: 10;
-    -fx-border-color: -linhas;
-    -fx-border-radius: 10;
-    -fx-padding: 16;
-    -fx-min-width: 380;
-    -fx-effect: dropshadow(gaussian, -sombra, 24, 0, 0, 8);
+    -fx-padding: 14 16 14 20;
+    -fx-min-width: 280;
+    -fx-max-width: 560;
 }
 
 .toast-texto {
     -fx-font-size: 14px;
-    -fx-font-family: "Poppins SemiBold";
-    -fx-text-fill: -texto;
+    -fx-font-family: "Poppins Medium";
+    -fx-text-fill: -fundo;
 }
 
 .toast-sugestao {
-    -fx-font-size: 12px;
-    -fx-text-fill: -texto-2;
+    -fx-font-size: 13px;
+    -fx-text-fill: -texto-2-inverso;
 }
 
+.toast-texto .icone { -fx-icon-size: 16; -fx-icon-color: -fundo; }
+.toast-acao:hover { -fx-underline: true; }
 .toast-acao {
     -fx-padding: 4 8;
+    -fx-background-color: transparent;
     -fx-font-family: "Poppins SemiBold";
-    -fx-text-fill: -acento;
+    -fx-text-fill: -acento-inverso;
 }
 
 
@@ -929,7 +937,6 @@
 .bolinha-cor:hover { -fx-border-color: -texto-2; }
 .bolinha-cor:selected {
     -fx-border-color: -texto;
-    -fx-effect: dropshadow(gaussian, -sombra, 6, 0, 0, 1);
 }
 .chip-opcao.cor-padrao { -fx-padding: 3 8; -fx-graphic-text-gap: 8; }
 
@@ -953,13 +960,8 @@
 .evento-link:hover { -fx-underline: true; }
 
 .criador-prep {
-    -fx-padding: 8;
-    -fx-background-color: transparent;
-    -fx-background-radius: 6;
-    -fx-border-color: -linhas;
-    -fx-border-radius: 6;
+    -fx-padding: 0;
 }
-.pergunta-prep .pergunta-titulo { -fx-font-size: 12px; }
 .criador-previa {
     -fx-font-size: 12px;
     -fx-text-fill: -texto-2;
@@ -969,7 +971,6 @@
 .prep-item.feito { -fx-text-fill: -texto-2; }
 .dialog-prep {
     -fx-padding: 8 0 0 0;
-    -fx-border-color: -linhas transparent transparent transparent;
 }
 
 /* Criador rápido: área das perguntas rola quando não cabe na tela */
@@ -995,11 +996,13 @@
 }
 
 .avatar-grande {
-    -fx-min-width: 72;
-    -fx-min-height: 72;
-    -fx-max-width: 72;
-    -fx-max-height: 72;
-    -fx-background-radius: 36;
+    -fx-min-width: 64;
+    -fx-min-height: 64;
+    -fx-max-width: 64;
+    -fx-max-height: 64;
+    -fx-background-radius: 32;
+    -fx-background-color: -item-ativo;
+    -fx-text-fill: -acento;
     -fx-font-size: 26px;
 }
 
@@ -1010,7 +1013,9 @@
     -fx-padding: 0;
 }
 
-.perfil { -fx-padding: 32 24 40 24; }
+.perfil {
+    -fx-padding: 40 48 40 48;
+}
 
 .perfil-nome {
     -fx-font-size: 26px;
@@ -1018,10 +1023,30 @@
     -fx-text-fill: -texto;
 }
 
+.perfil-numeros {
+    -fx-padding: 20 0 24 0;
+    -fx-border-color: -linhas transparent -linhas transparent;
+}
+.perfil-direita { -fx-padding: 0 0 0 40; -fx-border-color: transparent transparent transparent -linhas; }
+.perfil-direita.embaixo { -fx-padding: 24 0 0 0; -fx-border-color: -linhas transparent transparent transparent; }
+.config-linha { -fx-min-height: 61; -fx-font-size: 14px; -fx-border-color: transparent transparent -linhas transparent; }
+.config-linha .text-input, .config-linha .combo-box, .config-linha .label { -fx-font-size: 14px; }
+.config-linha .visao:selected { -fx-text-fill: -acento; }
+.campo-horario { -fx-pref-width: 76; -fx-pref-height: 36; }
+.campo-horario > .list-cell { -fx-padding: 0 0 0 9; }
+.campo-horario > .arrow-button { -fx-padding: 0 8 0 0; }
+.destaque-linha { -fx-min-height: 45; }
+.destaque-linha > .label { -fx-text-fill: -texto-2; }
+.destaque-linha > .coluna-valor { -fx-text-fill: -texto; }
+.historico-grupo.primeiro { -fx-padding: 12 0 4 0; }
+.historico-barra { -fx-min-height: 24; -fx-max-height: 24; }
+.campo-filtro { -fx-font-size: 13px; }
+.grafico-eixo { -fx-background-color: -linhas; }
+
 .perfil-nome-campo { -fx-font-size: 14px; }
 
 .texto-secundario {
-    -fx-font-size: 12px;
+    -fx-font-size: 13px;
     -fx-text-fill: -texto-2;
 }
 
@@ -1034,12 +1059,7 @@
 .botao-icone .ikonli-font-icon { -fx-icon-color: -texto-2; -fx-icon-size: 14; }
 .botao-icone:hover .ikonli-font-icon { -fx-icon-color: -texto; }
 
-.perfil-card {
-    -fx-padding: 0 24;
-    -fx-border-color: transparent transparent transparent -linhas;
-}
 
-.perfil-card.primeiro { -fx-border-color: transparent; -fx-padding: 0 24 0 0; }
 
 .numero-grande {
     -fx-font-size: 26px;
@@ -1047,36 +1067,20 @@
     -fx-text-fill: -texto;
 }
 
-.perfil-destaque {
-    -fx-padding: 0 24 0 0;
-}
 
-.destaque-valor {
-    -fx-font-size: 12px;
-    -fx-text-fill: -texto;
-}
 
-.perfil-bloco {
-    -fx-padding: 32 0 0 0;
-    -fx-border-color: -linhas transparent transparent transparent;
-}
 
-.perfil-secao {
-    -fx-font-size: 18px;
-    -fx-font-family: "Poppins SemiBold";
-    -fx-text-fill: -texto;
-}
 
-.perfil-secao-icone { -fx-icon-color: -texto-2; -fx-icon-size: 14; }
 
 .grafico-barra {
     -fx-background-color: -acento-suave;
-    -fx-background-radius: 4 4 2 2;
+    -fx-background-radius: 2 2 0 0;
 }
 
-.grafico-barra.bateu-meta { -fx-background-color: -acento; }
-.grafico-barra.vazia { -fx-background-color: -linhas; }
-.grafico-barra:hover { -fx-opacity: 0.8; }
+.grafico-barra.cheia { -fx-background-color: -acento; }
+.grafico-barra.vazia {
+    -fx-background-color: -acento-suave;
+}
 
 .grafico-meta {
     -fx-stroke: -texto-2;
@@ -1089,33 +1093,39 @@
 }
 
 .historico-grupo {
-    -fx-font-size: 12px;
-    -fx-font-family: "Poppins SemiBold";
-    -fx-text-fill: -texto-2;
-    -fx-padding: 16 0 4 0;
+    -fx-font-size: 13px;
+    -fx-font-family: "Poppins Medium";
+    -fx-text-fill: -texto;
+    -fx-padding: 24 0 4 0;
 }
 
 .historico-linha {
-    -fx-padding: 8 8;
-    -fx-background-radius: 6;
+    -fx-min-height: 45;
+    -fx-border-color: transparent transparent -linhas transparent;
 }
 
-.historico-linha:hover { -fx-background-color: -linhas-fracas; }
-.historico-titulo { -fx-font-size: 13px; -fx-text-fill: -texto; }
+.historico-titulo {
+    -fx-font-size: 14px;
+    -fx-text-fill: -texto;
+}
 
 .botao-reabrir {
-    -fx-font-size: 12px;
-    -fx-text-fill: -texto-2;
-    -fx-padding: 4 8;
+    -fx-font-size: 13px;
+    -fx-font-family: "Poppins";
+    -fx-text-fill: -acento;
+    -fx-padding: 4 10;
 }
 
-.botao-reabrir:hover { -fx-text-fill: -acento; }
+.botao-reabrir:hover {
+    -fx-text-fill: -acento-hover;
+}
 .carregar-mais { -fx-text-fill: -acento; -fx-padding: 16 0 0 0; }
 
 /* ---------- Ícones dentro de outros componentes ---------- */
 .chip-opcao { -fx-graphic-text-gap: 8; }
 .chip-opcao .icone { -fx-icon-size: 14; }
-.chip-opcao:selected .icone { -fx-icon-color: -sobre-acento; }
+.chip-opcao .icone { -fx-icon-color: -texto-2; }
+.chip-opcao:selected .icone { -fx-icon-color: -acento; }
 .criador-titulo { -fx-graphic-text-gap: 10; }
 .criador-titulo .icone { -fx-icon-size: 18; }
 .toast-texto, .texto-secundario, .dialog-quando, .prep-item { -fx-graphic-text-gap: 8; }
@@ -1164,7 +1174,7 @@
 .combo-box-base:focus-visible,
 .check-box:focus-visible > .box,
 .scroll-pane:focus-visible,
-.pergunta:focused,
+.pergunta:focus-visible,
 .text-input:focused,
 .spinner:contains-focus {
     -fx-border-color: -acento;

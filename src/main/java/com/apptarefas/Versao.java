@@ -11,7 +11,7 @@ public final class Versao {
     private Versao() {
     }
 
-    /** Ex.: "1.1.0" ("dev" se o arquivo não foi gerado pelo Maven). */
+    /** Ex.: "1.2.0" ("dev" se o arquivo não foi gerado pelo Maven). */
     public static String atual() {
         return ATUAL;
     }

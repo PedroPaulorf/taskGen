@@ -1,11 +1,14 @@
 package com.apptarefas.view;
 
-import javafx.animation.Interpolator;
 import javafx.animation.KeyFrame;
 import javafx.animation.KeyValue;
 import javafx.animation.Timeline;
-import javafx.geometry.Insets;
+import javafx.scene.Node;
 import javafx.scene.Scene;
+import javafx.scene.control.ButtonBar;
+import javafx.scene.control.Dialog;
+import javafx.scene.control.DialogPane;
+import javafx.scene.control.Label;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 import javafx.scene.paint.Color;
@@ -15,10 +18,10 @@ import javafx.stage.StageStyle;
 import javafx.stage.Window;
 import javafx.util.Duration;
 
-/** Janela modal sem moldura, no visual do app, que entra com fade + scale (igual ao Criador rápido). */
+/** Janela modal sem moldura, no visual do app, que entra com um fade rápido (igual ao Criador rápido). */
 abstract class ModalBase {
 
-    private static final Interpolator SUAVE = Interpolator.SPLINE(0.2, 0, 0, 1);
+    private static final Duration FADE = Duration.millis(120);
 
     protected final Stage stage = new Stage(StageStyle.TRANSPARENT);
     protected final VBox caixa = new VBox(16);
@@ -30,7 +33,6 @@ abstract class ModalBase {
         caixa.setMaxWidth(largura);
 
         StackPane raiz = new StackPane(caixa);
-        raiz.setPadding(new Insets(32)); // espaço para a sombra
         raiz.setStyle("-fx-background-color: transparent;");
         Scene cena = new Scene(raiz);
         cena.setFill(Color.TRANSPARENT);
@@ -41,7 +43,7 @@ abstract class ModalBase {
         if (dono != null) stage.initOwner(dono);
         stage.setOnShown(e -> {
             centralizar(dono);
-            animarEntrada();
+            aparecer(caixa);
             aoAbrir();
         });
     }
@@ -56,24 +58,37 @@ abstract class ModalBase {
         stage.setY(dono.getY() + (dono.getHeight() - stage.getHeight()) / 2);
     }
 
-    private void animarEntrada() {
-        caixa.setOpacity(0);
-        caixa.setScaleX(0.94);
-        caixa.setScaleY(0.94);
-        new Timeline(new KeyFrame(Duration.millis(200),
-                new KeyValue(caixa.opacityProperty(), 1, SUAVE),
-                new KeyValue(caixa.scaleXProperty(), 1, SUAVE),
-                new KeyValue(caixa.scaleYProperty(), 1, SUAVE))).play();
+    private static void aparecer(Node no) {
+        no.setOpacity(0);
+        new Timeline(new KeyFrame(FADE, new KeyValue(no.opacityProperty(), 1))).play();
     }
 
     protected void fechar() {
         if (fechando) return;
         fechando = true;
-        Timeline t = new Timeline(new KeyFrame(Duration.millis(130),
-                new KeyValue(caixa.opacityProperty(), 0, SUAVE),
-                new KeyValue(caixa.scaleXProperty(), 0.96, SUAVE),
-                new KeyValue(caixa.scaleYProperty(), 0.96, SUAVE)));
+        Timeline t = new Timeline(new KeyFrame(FADE, new KeyValue(caixa.opacityProperty(), 0)));
         t.setOnFinished(e -> stage.close());
         t.play();
+    }
+
+    /** Deixa um diálogo do JavaFX (editar, confirmar) igual aos outros modais. Chamar antes de mostrar. */
+    static void vestir(Dialog<?> dialogo) {
+        dialogo.initStyle(StageStyle.TRANSPARENT);
+        DialogPane painel = dialogo.getDialogPane();
+        painel.getStyleClass().add("modal-dialogo");
+        painel.getScene().setFill(Color.TRANSPARENT);
+        Tema.vestir(painel);
+        // mesma ordem dos outros modais: Cancelar antes, o principal por último (Excluir à esquerda)
+        if (painel.lookup(".button-bar") instanceof ButtonBar barra) barra.setButtonOrder("L+CNYO");
+        dialogo.showingProperty().addListener((o, a, mostrando) -> {
+            if (mostrando) aparecer(painel);
+        });
+    }
+
+    static Label titulo(String texto) {
+        Label l = new Label(texto);
+        l.getStyleClass().add("criador-titulo");
+        l.setWrapText(true);
+        return l;
     }
 }

@@ -80,7 +80,7 @@ public class FluxoFoco {
         escolher(timer.tecnicaProperty().get(), timer.tarefaProperty().get() == null ? Modo.VINCULAR : Modo.TROCAR);
     }
 
-    /** Calendário → "▶ Começar" num evento de estudo: pula o modal e usa a técnica do evento. */
+    /** Calendário → "Começar" num evento de estudo: pula o modal e usa a técnica do evento. */
     public void comecarDireto(Lembrete tarefa) {
         Tecnica t = tarefa.getTecnica() != null ? tarefa.getTecnica()
                 : SchedulerService.tecnicaPara(tarefa.getTipo(), tarefa.getDuracao());

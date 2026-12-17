@@ -58,7 +58,7 @@ public class TarefaDialog extends Dialog<TarefaDialog.Acao> {
 
         Label lQuando = new Label(quando, Icones.de(Feather.CLOCK));
         lQuando.getStyleClass().add("dialog-quando");
-        HBox linhaPrioridade = new HBox(8, new Label("Prioridade"), prioridade);
+        HBox linhaPrioridade = new HBox(8, rotulo("Prioridade"), prioridade);
         linhaPrioridade.setAlignment(Pos.CENTER_LEFT);
 
         tecnica.getItems().add(null);
@@ -68,21 +68,19 @@ public class TarefaDialog extends Dialog<TarefaDialog.Acao> {
             @Override public String toString(Tecnica t) { return t == null ? "Nenhuma" : t.getNome(); }
             @Override public Tecnica fromString(String s) { return null; }
         });
-        HBox linhaTecnica = new HBox(8, new Label("Técnica"), tecnica);
+        HBox linhaTecnica = new HBox(8, rotulo("Técnica"), tecnica);
         linhaTecnica.setAlignment(Pos.CENTER_LEFT);
 
         TipoTarefa tipo = existente != null ? existente.getTipo() : TipoTarefa.OUTRO;
         cor = new SeletorCor(existente != null ? existente.getCor() : null, Cores.corPadrao(tipo));
-        Label rotuloCor = new Label("Cor");
-        rotuloCor.setMinWidth(Label.USE_PREF_SIZE);
-        HBox linhaCor = new HBox(8, rotuloCor, cor);
+        HBox linhaCor = new HBox(8, rotulo("Cor"), cor);
         linhaCor.setAlignment(Pos.CENTER_LEFT);
 
-        VBox conteudo = new VBox(16, titulo, lQuando, linhaPrioridade, linhaTecnica, linhaCor);
+        VBox conteudo = new VBox(16, ModalBase.titulo(cabecalho), titulo, lQuando, linhaPrioridade, linhaTecnica, linhaCor);
         if (existente != null) conteudo.getChildren().add(feito);
         conteudo.setPrefWidth(460);
         getDialogPane().setContent(conteudo);
-        Tema.vestir(getDialogPane());
+        ModalBase.vestir(this);
 
         ButtonType salvar = new ButtonType("Salvar", ButtonBar.ButtonData.OK_DONE);
         ButtonType cancelar = new ButtonType("Cancelar", ButtonBar.ButtonData.CANCEL_CLOSE);
@@ -90,14 +88,22 @@ public class TarefaDialog extends Dialog<TarefaDialog.Acao> {
         getDialogPane().getButtonTypes().addAll(salvar, cancelar);
         if (existente != null) {
             getDialogPane().getButtonTypes().add(excluir);
-            getDialogPane().lookupButton(excluir).getStyleClass().add("danger");
+            getDialogPane().lookupButton(excluir).getStyleClass().addAll("secundario", "botao-excluir");
         }
+        getDialogPane().lookupButton(cancelar).getStyleClass().add("secundario");
         getDialogPane().lookupButton(salvar).getStyleClass().add("accent");
         getDialogPane().lookupButton(salvar).disableProperty().bind(
                 Bindings.createBooleanBinding(() -> titulo.getText().isBlank(), titulo.textProperty()));
 
         setResultConverter(bt -> bt == salvar ? Acao.SALVAR : bt == excluir ? Acao.EXCLUIR : null);
         setOnShown(e -> Platform.runLater(titulo::requestFocus));
+    }
+
+    /** Nome do campo numa coluna de largura fixa: os campos ficam alinhados. */
+    private static Label rotulo(String texto) {
+        Label l = new Label(texto);
+        l.getStyleClass().add("dialog-rotulo");
+        return l;
     }
 
     /**
@@ -135,7 +141,7 @@ public class TarefaDialog extends Dialog<TarefaDialog.Acao> {
         };
         preencher.run();
         Button mais = new Button("+ Adicionar preparação");
-        mais.getStyleClass().addAll("flat", "toast-acao");
+        mais.getStyleClass().addAll("flat", "dialog-acao");
         mais.setOnAction(e -> {
             String erro = adicionar.get();
             aviso.setText(erro == null ? "" : erro);

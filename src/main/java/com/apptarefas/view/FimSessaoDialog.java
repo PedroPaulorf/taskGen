@@ -9,7 +9,6 @@ import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
-import javafx.scene.layout.Region;
 import javafx.stage.Window;
 import javafx.util.Duration;
 import org.kordamp.ikonli.feather.Feather;
@@ -33,14 +32,8 @@ public class FimSessaoDialog extends ModalBase {
     /** @param tarefa null = foco livre */
     public FimSessaoDialog(Window dono, int minutos, Lembrete tarefa) {
         super(dono, 480);
-        caixa.setAlignment(Pos.CENTER);
-        caixa.getStyleClass().add("fim-sessao");
 
-        Label titulo = new Label(tarefa != null
-                ? "Sessão concluída · " + minutos + " min de foco"
-                : "Sessão concluída · " + minutos + " min de foco");
-        titulo.getStyleClass().add("fim-titulo");
-        titulo.setWrapText(true);
+        Label titulo = titulo("Sessão concluída · " + minutos + " min de foco");
         caixa.getChildren().add(titulo);
 
         if (tarefa != null) {
@@ -72,13 +65,13 @@ public class FimSessaoDialog extends ModalBase {
             ok.setCancelButton(true);
             ok.setPrefWidth(120);
             ok.setOnAction(e -> responder(Resposta.DEPOIS));
-            caixa.getChildren().add(ok);
+            HBox botoes = new HBox(ok);
+            botoes.setAlignment(Pos.CENTER_RIGHT);
+            caixa.getChildren().add(botoes);
         }
 
         rodape.getStyleClass().add("fim-contagem");
-        Region respiro = new Region();
-        respiro.setMinHeight(2);
-        caixa.getChildren().addAll(respiro, rodape);
+        caixa.getChildren().add(rodape);
         atualizarRodape(tarefa != null);
 
         boolean comTarefa = tarefa != null;

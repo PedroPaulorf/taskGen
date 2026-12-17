@@ -173,7 +173,7 @@ public class CalendarioTab extends Tab {
     };
 
     /**
-     * @param aoComecar botão "▶ Começar" de um evento de estudo: inicia o foco nele direto
+     * @param aoComecar botão "Começar" de um evento de estudo: inicia o foco nele direto
      */
     public CalendarioTab(Window dono, LembreteService service, MateriaService materias, SessaoService sessoes,
                          ConfiguracaoService config, Toast toast, Consumer<Lembrete> aoComecar) {
@@ -508,9 +508,7 @@ public class CalendarioTab extends Tab {
                 b.setOpacity(1);
             } else if (novo && animar) {
                 b.setOpacity(0);
-                b.setScaleX(0.9);
-                b.setScaleY(0.9);
-                animar(220, null, kv(b.opacityProperty(), 1), kv(b.scaleXProperty(), 1), kv(b.scaleYProperty(), 1));
+                animar(120, null, kv(b.opacityProperty(), 1));
             }
         }
     }
@@ -802,14 +800,25 @@ public class CalendarioTab extends Tab {
         } else {
             ButtonType junto = new ButtonType("Excluir tudo", ButtonBar.ButtonData.YES);
             ButtonType so = new ButtonType("Só o evento", ButtonBar.ButtonData.NO);
-            Alert a = new Alert(Alert.AlertType.CONFIRMATION, null, junto, so, ButtonType.CANCEL);
+            ButtonType cancelar = new ButtonType("Cancelar", ButtonBar.ButtonData.CANCEL_CLOSE);
+            Alert a = new Alert(Alert.AlertType.CONFIRMATION, null, junto, so, cancelar);
             a.initOwner(janela());
             a.setTitle("Excluir");
-            a.setHeaderText("Excluir também " + (pendentes == 1 ? "a sessão de preparação não concluída?"
+            a.setHeaderText(null);
+            a.setGraphic(null);
+            Label pergunta = new Label("Excluir também " + (pendentes == 1 ? "a sessão de preparação não concluída?"
                     : "as " + pendentes + " sessões de preparação não concluídas?"));
-            Tema.vestir(a.getDialogPane());
+            pergunta.setWrapText(true);
+            VBox texto = new VBox(8, ModalBase.titulo("Excluir “" + Textos.titulo(l) + "”"), pergunta);
+            texto.setPrefWidth(420);
+            a.getDialogPane().setContent(texto);
+            Button botaoSo = (Button) a.getDialogPane().lookupButton(so);
+            botaoSo.getStyleClass().add("secundario");
+            botaoSo.setCancelButton(false); // o tipo NO também responde ao Esc: o Esc excluiria o evento
+            a.getDialogPane().lookupButton(cancelar).getStyleClass().add("secundario");
+            ModalBase.vestir(a);
             Optional<ButtonType> r = a.showAndWait();
-            if (r.isEmpty() || r.get() == ButtonType.CANCEL) return;
+            if (r.isEmpty() || (r.get() != junto && r.get() != so)) return;
             service.removerEvento(l, r.get() == junto);
         }
         atualizar(true);

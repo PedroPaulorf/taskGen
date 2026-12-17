@@ -59,14 +59,12 @@ public class EscolherTarefaDialog extends ModalBase {
     private Escolha resultado;
 
     public EscolherTarefaDialog(Window dono, Tecnica tecnica, LembreteService lembretes, MateriaService materias) {
-        super(dono, 480);
+        super(dono, 520);
         this.tecnica = tecnica;
         this.lembretes = lembretes;
         this.materias = materias;
 
-        Label titulo = new Label(tecnica.getNome() + " — no que você vai focar?", Icones.de(tecnica));
-        titulo.getStyleClass().add("criador-titulo");
-        titulo.setWrapText(true);
+        Label titulo = titulo(tecnica.getNome() + " — no que você vai focar?");
         Region espaco = new Region();
         HBox.setHgrow(espaco, Priority.ALWAYS);
         Label atalho = new Label("Esc para cancelar");
@@ -136,7 +134,7 @@ public class EscolherTarefaDialog extends ModalBase {
             corpo.getChildren().add(estado);
         } else {
             corpo.getChildren().add(secao("Sugeridas"));
-            VBox sugeridas = new VBox(8);
+            VBox sugeridas = new VBox(4);
             for (Sugestao s : todas.subList(0, Math.min(QTD_SUGERIDAS, todas.size()))) {
                 sugeridas.getChildren().add(linha(s.tarefa(), s.motivo()));
             }
@@ -180,7 +178,7 @@ public class EscolherTarefaDialog extends ModalBase {
         TextField campoBusca = new TextField(busca);
         campoBusca.setPromptText("Buscar tarefa…");
         campoBusca.getStyleClass().add("campo-titulo");
-        VBox lista = new VBox(8);
+        VBox lista = new VBox(4);
         Runnable filtrar = () -> {
             String q = campoBusca.getText().trim().toLowerCase(Locale.ROOT);
             busca = campoBusca.getText();

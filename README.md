@@ -6,7 +6,11 @@ Agenda de estudos para desktop feita em **Java 21 + JavaFX**. Você cria tarefas
 
 | Escolher no que focar | Timer | Técnicas |
 |---|---|---|
-| ![Modal de escolha de tarefa](docs/escolher-tarefa.png) | ![Timer em anel](docs/timer.png) | ![Cards das técnicas](docs/tecnicas.png) |
+| ![Modal de escolha de tarefa](docs/escolher-tarefa.png) | ![Timer em anel](docs/timer.png) | ![Lista de técnicas com os detalhes](docs/tecnicas.png) |
+
+| Calendário semanal | Perfil e Configurações | Tema escuro |
+|---|---|---|
+| ![Semana em janela flutuante](docs/semana.png) | ![Perfil com gráfico e configurações](docs/perfil.png) | ![Agenda no tema escuro](docs/agenda-escuro.png) |
 
 ## Baixar (Windows, sem instalar Java)
 
@@ -46,7 +50,7 @@ O Java já vem dentro do pacote. Se o Windows mostrar "O Windows protegeu o comp
 - Clique no seu nome, no rodapé da barra lateral.
 - Veja horas focadas, média por dia, tarefas concluídas, sua sequência de dias e um gráfico dos últimos 14 dias com a linha da meta.
 - No histórico de **Tarefas concluídas** dá para filtrar por matéria, buscar e **Reabrir** uma tarefa.
-- Em **Configurações**: seu nome, o horário do calendário (ex.: 08:00–22:00), a meta diária de foco e esconder sábado e domingo. Tudo reflete na hora na Agenda.
+- Em **Configurações**: tema claro ou escuro, seu nome, o horário do calendário (ex.: 08:00–22:00), a meta diária de foco, esconder sábado e domingo e o som do timer. Tudo reflete na hora na Agenda.
 
 **Dica:** clique no lápis do Perfil para dizer como quer ser chamado.
 
@@ -80,7 +84,7 @@ O Java já vem dentro do pacote. Se o Windows mostrar "O Windows protegeu o comp
   - mover o evento oferece reagendar as sessões; excluir pergunta se elas vão junto;
   - no diálogo do evento: lista das preparações e "+ Adicionar preparação".
 - **Agenda do dia:** tarefas de hoje, sem horário e próximos prazos; ao lado, o mês, o foco de hoje com a meta, a sequência do Kaizen e as matérias.
-- **Perfil:** avatar, "Estudando desde…", cards de horas totais, média/dia, concluídas e sequência; técnica favorita, matéria mais estudada, melhor dia da semana e horário de mais foco; gráfico dos últimos 14 dias; histórico de concluídas agrupado por dia (Hoje, Ontem, data) com filtro, busca, "Reabrir" e "Carregar mais".
+- **Perfil:** avatar, "Estudando desde…", horas focadas, média por dia, concluídas e sequência; técnica favorita, matéria mais estudada, melhor dia da semana e horário de mais foco; gráfico dos últimos 14 dias; histórico de concluídas agrupado por dia (Hoje, Ontem, data) com filtro, busca, "Reabrir" e "Carregar mais".
 - **Sugestão de tarefa por técnica**, com pontuação:
   - prioridade, data e provas próximas da mesma matéria;
   - tarefas em andamento;
@@ -92,7 +96,7 @@ O Java já vem dentro do pacote. Se o Windows mostrar "O Windows protegeu o comp
 - **Histórico de sessões:**
   - toda sessão é salva com técnica, minutos e resultado;
   - Resetar no meio registra a sessão como interrompida;
-  - os cards de técnica mostram "Hoje: N sessões · X min".
+  - a tela Técnicas mostra as sessões de hoje de cada uma, e o Timer lista todas com o total.
 - **Alerta sonoro:** acorde de 3 notas no fim do foco e 2 notas suaves no fim da pausa, com notificação do sistema se a janela estiver em segundo plano. Na aba Timer, o sino liga/desliga e um slider ajusta o volume (as barrinhas do sino acompanham). `-Dtaskgen.silencioso=true` desliga som e notificações.
 
 ## Rodar a partir do código
@@ -128,7 +132,7 @@ Resultado:
 - `dist\taskGen\taskGen.exe`: o app (o caminho é sempre o mesmo, então um atalho para ele continua valendo);
 - `dist\taskGen-windows.zip`: a mesma pasta compactada, para compartilhar.
 
-A versão vem da `<version>` do `pom.xml` e aparece no título da janela ("taskGen 1.1.0") e no fim do Perfil. Mude ela no `pom.xml` antes de gerar uma versão nova.
+A versão vem da `<version>` do `pom.xml` e aparece no título da janela ("taskGen 1.2.0") e no topo do Perfil. Mude ela no `pom.xml` antes de gerar uma versão nova.
 
 Para um instalador `.exe` (com atalho no menu Iniciar), use `.\empacotar.ps1 -Tipo exe`. Ele precisa do [WiX Toolset 3](https://wixtoolset.org/).
 
@@ -152,7 +156,7 @@ Tudo fica no seu computador, em `~/.taskgen/` (no Windows, `%USERPROFILE%\.taskg
 | `materias.json` | matérias cadastradas |
 | `sessoes.json` | sessões de foco |
 | `progresso.json` | resumo: streak do Kaizen e minutos por dia |
-| `config.json` | nome, horário do calendário, meta diária, esconder fim de semana, som ligado e volume |
+| `config.json` | nome, horário do calendário, meta diária, esconder fim de semana, tema, som ligado e volume |
 
 - Salva na hora a cada mudança, com gravação atômica (o JSON nunca fica pela metade).
 - Se um arquivo estiver corrompido, o app abre com a lista vazia e guarda uma cópia como `nome.json.corrompido-<data>`.

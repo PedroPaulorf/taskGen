@@ -84,7 +84,7 @@ public class App extends Application {
                 fluxo::comecarDireto);
         TimerTab timer = new TimerTab(timerService, sessoes, lembretes, som, fluxo::escolherNoTimer);
         TecnicasTab tecnicas = new TecnicasTab(timerService.tecnicaProperty(), streak, sessoes, fluxo::usarTecnica);
-        PerfilTab perfil = new PerfilTab(lembretes, sessoes, config);
+        PerfilTab perfil = new PerfilTab(lembretes, sessoes, config, som);
 
         ToggleButton pAgenda = item("Agenda", Feather.CALENDAR, agenda.getContent());
         pTimer[0] = item("Timer", Feather.CLOCK, timer.getContent());

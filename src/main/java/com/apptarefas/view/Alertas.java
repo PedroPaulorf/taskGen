@@ -134,7 +134,7 @@ final class Alertas {
         BufferedImage img = new BufferedImage(32, 32, BufferedImage.TYPE_INT_ARGB);
         Graphics2D g = img.createGraphics();
         g.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
-        g.setColor(new Color(0x7C5CFF));
+        g.setColor(new Color(0x0F766E));
         g.fillOval(0, 0, 32, 32);
         g.dispose();
         return img;

@@ -10,7 +10,6 @@ import com.apptarefas.service.PreparacaoService;
 import com.apptarefas.service.SchedulerService;
 import com.apptarefas.service.SchedulerService.Pedido;
 import com.apptarefas.service.SchedulerService.Sugestao;
-import javafx.animation.Interpolator;
 import javafx.animation.KeyFrame;
 import javafx.animation.KeyValue;
 import javafx.animation.Timeline;
@@ -60,7 +59,7 @@ public class CriadorRapido {
 
     private static final Locale PT = Locale.of("pt", "BR");
     private static final DateTimeFormatter HH_MM = DateTimeFormatter.ofPattern("HH:mm");
-    private static final Interpolator SUAVE = Interpolator.SPLINE(0.2, 0, 0, 1);
+    private static final Duration FADE = Duration.millis(120);
     private static final int[] DURACOES = {25, 50, 90, 120};
     private static final String[] ROTULOS_DURACAO = {"25 min", "50 min", "1h30", "2h"};
 
@@ -87,7 +86,7 @@ public class CriadorRapido {
     private final ToggleGroup gDiasAntes = new ToggleGroup();
     private final CheckBox prepLigada = new CheckBox("criar sessões de estudo antes");
     private final Label previaPrep = new Label();
-    private final VBox secaoPrep = new VBox(8);
+    private final VBox secaoPrep = new VBox(12);
     private final PreparacaoService preparacao = new PreparacaoService();
     private List<Lembrete> previa = List.of();
     private final SeletorCor seletorCor = new SeletorCor(null, TipoTarefa.ESTUDO.getCor());
@@ -134,7 +133,6 @@ public class CriadorRapido {
         FlowPane chipsPrioridade = new FlowPane(8, 8);
         for (Prioridade p : Prioridade.values()) {
             ToggleButton c = chip(p.getNome(), p, gPrioridade);
-            c.getStyleClass().add("prio-" + p.name().toLowerCase());
             chipsPrioridade.getChildren().add(c);
         }
         FlowPane chipsDuracao = new FlowPane(8, 8);
@@ -192,7 +190,7 @@ public class CriadorRapido {
         for (int i = 0; i < dursPrep.length; i++) chipsDurPrep.getChildren().add(chip(rotPrep[i], dursPrep[i], gDurPrep));
         FlowPane chipsDias = new FlowPane(8, 8);
         for (int d = 1; d <= 3; d++) chipsDias.getChildren().add(chip(d + (d == 1 ? " dia antes" : " dias antes"), d, gDiasAntes));
-        VBox opcoesPrep = new VBox(8,
+        VBox opcoesPrep = new VBox(16,
                 pergunta("Quantas sessões", chipsSessoes, gSessoes, true),
                 pergunta("Duração de cada", chipsDurPrep, gDurPrep, true),
                 pergunta("Começar", chipsDias, gDiasAntes, true));
@@ -212,7 +210,7 @@ public class CriadorRapido {
         sugestaoLabel.getStyleClass().add("criador-sugestao");
         sugestaoLabel.setMaxWidth(Double.MAX_VALUE);
         sugestaoLabel.setWrapText(true);
-        VBox resumo = new VBox(8, sugestaoLabel, tecnicaLabel);
+        VBox resumo = new VBox(4, sugestaoLabel, tecnicaLabel);
         resumo.getStyleClass().add("criador-resumo");
 
         // ---- botões ----
@@ -230,8 +228,8 @@ public class CriadorRapido {
 
         // o meio rola quando não cabe na tela (ex.: com a seção de Preparação aberta);
         // cabeçalho e botões ficam sempre visíveis
-        VBox perguntas = new VBox(16, pTipo, pMateria, pPrioridade, pDuracao, pTitulo, pCor, secaoPrep, resumo);
-        perguntas.setPadding(new Insets(2)); // o contorno de foco não é cortado pela rolagem
+        VBox perguntas = new VBox(20, pTipo, pMateria, pPrioridade, pDuracao, pTitulo, pCor, secaoPrep, resumo);
+        perguntas.setPadding(new Insets(4)); // o contorno de foco não é cortado pela rolagem
         ScrollPane rolagem = new ScrollPane(perguntas);
         rolagem.setFitToWidth(true);
         rolagem.setHbarPolicy(ScrollPane.ScrollBarPolicy.NEVER);
@@ -240,8 +238,8 @@ public class CriadorRapido {
         VBox.setVgrow(rolagem, Priority.ALWAYS);
         caixa.getChildren().addAll(cabecalho, rolagem, botoes);
         caixa.getStyleClass().add("criador");
-        caixa.setPrefWidth(440);
-        caixa.setMaxWidth(440);
+        caixa.setPrefWidth(480);
+        caixa.setMaxWidth(480);
 
         // valores iniciais
         selecionar(gTipo, TipoTarefa.ESTUDO);
@@ -257,7 +255,6 @@ public class CriadorRapido {
 
         // ---- janela ----
         StackPane raiz = new StackPane(caixa);
-        raiz.setPadding(new Insets(32)); // espaço para a sombra
         raiz.setStyle("-fx-background-color: transparent;");
         Scene cena = new Scene(raiz);
         cena.setFill(Color.TRANSPARENT);
@@ -522,7 +519,7 @@ public class CriadorRapido {
 
     // ---- tamanho / posição ----
 
-    /** Altura disponível para as perguntas: a tela menos sombra, cabeçalho e botões. */
+    /** Altura disponível para as perguntas: a tela menos margens, cabeçalho e botões. */
     private static double alturaMaximaDoMeio(Window dono) {
         return Math.max(240, telaDe(dono).getHeight() - 2 * 28 - 150);
     }
@@ -546,21 +543,13 @@ public class CriadorRapido {
 
     private void animarEntrada() {
         caixa.setOpacity(0);
-        caixa.setScaleX(0.94);
-        caixa.setScaleY(0.94);
-        new Timeline(new KeyFrame(Duration.millis(200),
-                new KeyValue(caixa.opacityProperty(), 1, SUAVE),
-                new KeyValue(caixa.scaleXProperty(), 1, SUAVE),
-                new KeyValue(caixa.scaleYProperty(), 1, SUAVE))).play();
+        new Timeline(new KeyFrame(FADE, new KeyValue(caixa.opacityProperty(), 1))).play();
     }
 
     private void fechar() {
         if (fechando) return;
         fechando = true;
-        Timeline t = new Timeline(new KeyFrame(Duration.millis(130),
-                new KeyValue(caixa.opacityProperty(), 0, SUAVE),
-                new KeyValue(caixa.scaleXProperty(), 0.96, SUAVE),
-                new KeyValue(caixa.scaleYProperty(), 0.96, SUAVE)));
+        Timeline t = new Timeline(new KeyFrame(FADE, new KeyValue(caixa.opacityProperty(), 0)));
         t.setOnFinished(e -> stage.close());
         t.play();
     }
