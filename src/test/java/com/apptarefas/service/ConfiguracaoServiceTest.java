@@ -43,7 +43,7 @@ class ConfiguracaoServiceTest {
 
     @Test
     void nomeDoSistemaSoQuandoPareceNome() {
-        assertEquals("Ana", ConfiguracaoService.nomeDoSistema("ana"));
+        assertEquals("Maria", ConfiguracaoService.nomeDoSistema("maria"));
         assertEquals("João", ConfiguracaoService.nomeDoSistema("joão.silva"));
         assertEquals("Maria", ConfiguracaoService.nomeDoSistema("MARIA"));
         assertEquals("", ConfiguracaoService.nomeDoSistema("jp123"));

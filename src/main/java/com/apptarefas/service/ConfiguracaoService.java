@@ -133,7 +133,7 @@ public class ConfiguracaoService {
         return new int[]{i, f};
     }
 
-    /** "ana" → "Ana"; "joão silva" → "João"; "jp123" → "". */
+    /** "maria" → "Maria"; "joão silva" → "João"; "jp123" → "". */
     static String nomeDoSistema(String login) {
         if (login == null) return "";
         String primeiro = login.trim().split("[\\s._-]+")[0];
