@@ -406,6 +406,7 @@ public class CalendarioTab extends Tab {
         if (sem.isEmpty()) {
             Label vazio = new Label("Nenhuma tarefa sem horário");
             vazio.getStyleClass().add("lista-vazia");
+            vazio.setWrapText(true);
             vazio.setMaxWidth(Double.MAX_VALUE);
             listaChips.getChildren().add(vazio);
         }

@@ -451,8 +451,9 @@
 
 
 .lista-vazia {
-    -fx-padding: 16 8;
-    -fx-alignment: center;
+    -fx-padding: 8 0;
+    -fx-alignment: center-left;
+    -fx-font-size: 13px;
     -fx-text-fill: -texto-2;
 }
 
