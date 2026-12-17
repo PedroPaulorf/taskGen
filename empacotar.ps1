@@ -36,7 +36,9 @@ $comum = @(
     "--main-jar", "taskgen.jar",
     "--main-class", "com.apptarefas.Launcher",
     "--java-options", "--enable-native-access=ALL-UNNAMED",
-    "--jlink-options", "--strip-debug --no-header-files --no-man-pages",
+    # jdk.localedata com "pt" (só pt-BR não basta): sem isso os dias e meses saem em inglês ("SUN", "Dec")
+    "--add-modules", "java.se,jdk.unsupported,jdk.jfr,jdk.jsobject,jdk.accessibility,jdk.localedata",
+    "--jlink-options", "--strip-debug --no-header-files --no-man-pages --include-locales=en,pt,pt-BR",
     "--dest", "dist"
 )
 
